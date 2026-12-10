@@ -1,5 +1,11 @@
 package com.phishguard.ui.components.common
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
@@ -44,4 +50,14 @@ fun InfoSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnS
 fun InfoParagraph(heading: String, body: String) {
     Text(heading, style = PgType.Subtitle, modifier = Modifier.padding(top = 10.dp))
     Text(body, style = PgType.Body, modifier = Modifier.padding(top = 2.dp))
+}
+
+/** A heading that opens to show longer detail ("Learn more"), so the sheet stays easy to scan. */
+@Composable
+fun LearnMore(heading: String, body: String) {
+    var open by remember { mutableStateOf(false) }
+    TextButton(onClick = { open = !open }, contentPadding = PaddingValues(horizontal = 0.dp), modifier = Modifier.padding(top = 4.dp)) {
+        Text((if (open) "▾ " else "▸ ") + heading, style = PgType.Subtitle.copy(color = PgColors.Cyan))
+    }
+    if (open) Text(body, style = PgType.Body)
 }

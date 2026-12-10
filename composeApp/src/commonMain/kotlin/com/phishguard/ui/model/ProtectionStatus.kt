@@ -21,6 +21,9 @@ object ProtectionStatus {
     const val RULES_NOTE = "All detection rules ship inside the app and work offline. The app never downloads rules, so there is nothing unverified to load: " +
         "rules only change when you install a new version, and Android checks the app's signature before installing it. " +
         "Online rule updates would need a signed download that is checked before use; that is planned, not built."
+    /** One-line answer, shown first. */
+    const val DETECTION_SHORT = "Built-in rules with a weighted risk score, on this device. No trained AI model is used yet."
+
     /** Plain answer to "is this AI or rules?" Shown in Protection Status, Help and About. */
     const val DETECTION_NOTE = "Built-in rules find warning signs: scam phrases in English, Hindi and Hinglish, fake bank and brand links, " +
         "short and http links, spoofed or foreign caller IDs, OTP requests during calls. Each sign has a weight, and a logistic formula " +

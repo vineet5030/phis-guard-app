@@ -1,5 +1,19 @@
 package com.phishguard.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.phishguard.features.settings.LogRetention
+import com.phishguard.features.settings.Settings
+import com.phishguard.ui.components.settings.PrivacyContent
+import com.phishguard.ui.components.settings.StatusContent
+import com.phishguard.ui.components.settings.TestCenterContent
+import com.phishguard.ui.theme.PgColors
+import com.phishguard.ui.theme.PhishGuardTheme
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import com.phishguard.core.PermissionStatus
@@ -81,4 +95,41 @@ class ScreenshotTest {
             assertTrue(png.size > 20_000, "${tab.name} screenshot looks blank")
         }
     }
+
+    /**
+     * The sheets (Protection Status, Privacy & Data, Test Center) drawn as plain pages, so they can be
+     * checked visually without clicking: status_sheet.png, privacy_sheet.png, testcenter_sheet.png.
+     */
+    @Test
+    fun renderSheets() {
+        val density = 2.625f
+        val pages = listOf(
+            Page("status_sheet.png") { StatusContent(Settings(), WindowsPreview.permissionStatus(), preview = true) },
+            Page("privacy_sheet.png") {
+                PrivacyContent(WindowsPreview.permissionStatus(), preview = true, retention = LogRetention.DAYS_30, onRetention = {}, onExport = {}, onDeleteAll = {})
+            },
+            Page("testcenter_sheet.png") { TestCenterContent() },
+        )
+        pages.forEach { (file, content) ->
+            val scene = ImageComposeScene(
+                width = (412 * density).toInt(),
+                height = (1400 * density).toInt(),
+                density = Density(density),
+            ) {
+                PhishGuardTheme {
+                    Column(Modifier.fillMaxSize().background(PgColors.Surface).padding(20.dp)) { content() }
+                }
+            }
+            scene.render(0)
+            val png = scene.render(1_000_000_000L).encodeToData()!!.bytes
+            File("build/screenshots").apply { mkdirs() }.resolve(file).writeBytes(png)
+            scene.close()
+            assertTrue(png.size > 20_000, "$file looks blank")
+        }
+    }
+}
+
+private class Page(val file: String, val content: @Composable () -> Unit) {
+    operator fun component1() = file
+    operator fun component2() = content
 }

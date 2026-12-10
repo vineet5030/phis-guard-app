@@ -2,6 +2,7 @@ package com.phishguard.ui.components.shield
 
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -32,6 +33,7 @@ fun UnitTile(unit: ProtectionUnit, modifier: Modifier = Modifier, onClick: (() -
         // Screen readers hear one sentence per tile instead of loose fragments.
         modifier.clearAndSetSemantics {
             contentDescription = "Module ${unit.number}, ${unit.title.lowercase()}: ${unit.subtitle}. Status: ${unit.status}."
+            if (onClick != null) onClick(label = "Show details") { onClick(); true }
         },
         tint = unit.color,
         radius = Dimens.TileRadius,
@@ -44,13 +46,15 @@ fun UnitTile(unit: ProtectionUnit, modifier: Modifier = Modifier, onClick: (() -
         }
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             GlowIcon(unit.icon, unit.color, size = 40.dp, modifier = Modifier.padding(vertical = 6.dp))
-            Text(unit.title, style = PgType.TileTitle, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Two lines for the title and three for the description, so nothing is cut off; tap for full details.
+            Text(unit.title, style = PgType.TileTitle, textAlign = TextAlign.Center, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 unit.subtitle,
                 style = PgType.Caption,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
-                minLines = 2,
+                maxLines = 3,
+                minLines = 3,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 2.dp),
             )
             Spacer(Modifier.height(8.dp))

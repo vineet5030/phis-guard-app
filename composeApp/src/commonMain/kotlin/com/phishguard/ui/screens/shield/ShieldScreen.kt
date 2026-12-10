@@ -23,6 +23,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.style.TextAlign
 import com.phishguard.ui.model.ProtectionStatus
+import com.phishguard.ui.model.ProtectionUnit
+import com.phishguard.ui.model.StatusWords
+import com.phishguard.ui.components.common.InfoSheet
+import com.phishguard.ui.components.common.InfoParagraph
 import com.phishguard.ui.theme.PgType
 import com.phishguard.core.QrResult
 import com.phishguard.core.RiskTier
@@ -74,6 +78,7 @@ fun ShieldScreen(
     val units = UnitCatalog.shieldUnits(settings, events, blockedNumbers, trustedNumbers, platform.isPreview, permissions)
     val counts = ThreatCounts.of(events)
     val grid = rememberLazyGridState()
+    var openUnit by remember { mutableStateOf<ProtectionUnit?>(null) }
 
     fun scan(source: String = "Manual scan") {
         if (input.isBlank()) return
@@ -147,8 +152,21 @@ fun ShieldScreen(
                     textAlign = TextAlign.Center,
                 )
             }
-            item(span = { GridItemSpan(3) }) { SectionHeader(Strings.NineUnits) }
-            items(units, key = { it.number }) { unit -> UnitTile(unit) }
+            item(span = { GridItemSpan(3) }) {
+                Column {
+                    SectionHeader(Strings.NineUnits)
+                    Text("Tap a module for its full description and what its status means.", style = PgType.Caption)
+                }
+            }
+            items(units, key = { it.number }) { unit -> UnitTile(unit, onClick = { openUnit = unit }) }
+        }
+    }
+
+    // Tap a module: full name, full description and what its status means.
+    openUnit?.let { u ->
+        InfoSheet("${u.title.lowercase().replaceFirstChar { it.uppercase() }} (module ${u.number})", { openUnit = null }) {
+            InfoParagraph("What it does", u.subtitle)
+            InfoParagraph("Status: ${u.status}", StatusWords.explain(u.status))
         }
     }
 }
