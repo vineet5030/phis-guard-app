@@ -1,12 +1,14 @@
 package com.phishguard
 
 import android.Manifest
+import android.graphics.Color
 import android.app.role.RoleManager
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,7 +36,11 @@ class MainActivity : ComponentActivity(), PlatformActions {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Draw behind the status bar and gesture bar, with light icons on our dark UI.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         Alerts.ensureChannel(this)
         refresh()
         setContent { PhishGuardApp(this, permissions) }

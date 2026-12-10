@@ -1,0 +1,85 @@
+package com.phishguard.ui.components.shield
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.phishguard.ui.components.common.GlassCard
+import com.phishguard.ui.strings.Strings
+import com.phishguard.ui.theme.PgColors
+import com.phishguard.ui.theme.PgType
+
+/** Paste an SMS, link or number and scan it on the spot. Sample chips fill the box. */
+@Composable
+fun QuickScanCard(
+    input: String,
+    onInputChange: (String) -> Unit,
+    samples: Map<String, String>,
+    onScan: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    GlassCard(modifier, tint = PgColors.Cyan) {
+        Text(Strings.QuickScan, style = PgType.Section.copy(color = PgColors.TextPrimary))
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            samples.forEach { (label, text) ->
+                AssistChip(
+                    onClick = { onInputChange(text) },
+                    label = { Text(label) },
+                    colors = AssistChipDefaults.assistChipColors(labelColor = PgColors.Cyan),
+                    border = AssistChipDefaults.assistChipBorder(enabled = true, borderColor = PgColors.Cyan.copy(alpha = 0.5f)),
+                )
+            }
+        }
+        OutlinedTextField(
+            value = input,
+            onValueChange = onInputChange,
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(Strings.QuickScanHint, style = PgType.Body.copy(color = PgColors.TextMuted)) },
+            minLines = 2,
+            maxLines = 5,
+            textStyle = PgType.Body.copy(color = PgColors.TextPrimary),
+            shape = RoundedCornerShape(14.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = PgColors.Cyan,
+                unfocusedBorderColor = PgColors.Outline,
+                focusedContainerColor = PgColors.Background.copy(alpha = 0.5f),
+                unfocusedContainerColor = PgColors.Background.copy(alpha = 0.5f),
+                cursorColor = PgColors.Cyan,
+            ),
+        )
+        Spacer(Modifier.height(10.dp))
+        Button(
+            onClick = onScan,
+            enabled = input.isNotBlank(),
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = PgColors.Cyan, contentColor = PgColors.OnAccent),
+        ) {
+            Icon(Icons.Outlined.DocumentScanner, null)
+            Spacer(Modifier.padding(4.dp))
+            Text(Strings.ScanNow, style = PgType.Subtitle.copy(color = PgColors.OnAccent))
+        }
+    }
+}

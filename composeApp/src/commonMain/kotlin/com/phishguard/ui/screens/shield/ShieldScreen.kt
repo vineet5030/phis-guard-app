@@ -1,0 +1,94 @@
+package com.phishguard.ui.screens.shield
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.phishguard.core.PlatformActions
+import com.phishguard.core.RiskTier
+import com.phishguard.core.Verdict
+import com.phishguard.features.scoring.PhishGuardEngine
+import com.phishguard.features.settings.Settings
+import com.phishguard.features.threatlog.ThreatEvent
+import com.phishguard.features.threatlog.ThreatLog
+import com.phishguard.ui.components.common.GlassCard
+import com.phishguard.ui.components.common.SectionHeader
+import com.phishguard.ui.components.shield.DefenseSummaryCard
+import com.phishguard.ui.components.shield.QuickScanCard
+import com.phishguard.ui.components.shield.UnitTile
+import com.phishguard.ui.components.topbar.AppTopBar
+import com.phishguard.ui.components.verdict.VerdictPanel
+import com.phishguard.ui.model.UnitCatalog
+import com.phishguard.ui.strings.Strings
+import com.phishguard.ui.theme.Dimens
+
+/** Sample texts for the Quick Scan chips. */
+private val samples = linkedMapOf(
+    Strings.TrySms to "Dear customer, your SBI account will be blocked today. Update KYC immediately: http://sbi-kyc-update.xyz/login",
+    Strings.TryLink to "https://paypa1-secure-login.top/verify",
+    Strings.TryNumber to "+232 76 123 456",
+)
+
+/** Shield: block-rate ring, Quick Scan tool and the 3×3 grid of 9 protection units. */
+@Composable
+fun ShieldScreen(
+    settings: Settings,
+    events: List<ThreatEvent>,
+    blockedNumbers: Int,
+    trustedNumbers: Int,
+    platform: PlatformActions,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    var input by rememberSaveable { mutableStateOf("") }
+    var result by remember { mutableStateOf<Verdict?>(null) }
+    val units = UnitCatalog.shieldUnits(settings, events, blockedNumbers, trustedNumbers)
+    val risky = events.filter { it.verdict.tier != RiskTier.ALLOW }
+    val blockRate = if (risky.isEmpty()) 100.0 else risky.count { it.verdict.tier == RiskTier.BLOCK } * 100.0 / risky.size
+
+    fun scan() {
+        if (input.isBlank()) return
+        val v = PhishGuardEngine.checkAnything(input)
+        result = v
+        ThreatLog.record(v.channel, "Manual scan", input.trim(), v, platform.timeLabel())
+    }
+
+    Column(modifier.fillMaxSize()) {
+        AppTopBar(title = Strings.ShieldTitle)
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(3),
+            contentPadding = PaddingValues(
+                start = Dimens.ScreenPadding,
+                end = Dimens.ScreenPadding,
+                top = Dimens.ScreenPadding,
+                bottom = contentPadding.calculateBottomPadding() + Dimens.ScreenPadding,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(span = { GridItemSpan(3) }) {
+                DefenseSummaryCard(blockRate, risky.size, events.size)
+            }
+            item(span = { GridItemSpan(3) }) {
+                QuickScanCard(input, { input = it; result = null }, samples, ::scan)
+            }
+            result?.let { v ->
+                item(span = { GridItemSpan(3) }) { GlassCard { VerdictPanel(v) } }
+            }
+            item(span = { GridItemSpan(3) }) { SectionHeader(Strings.NineUnits) }
+            items(units, key = { it.number }) { unit -> UnitTile(unit) }
+        }
+    }
+}

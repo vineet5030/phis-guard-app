@@ -5,8 +5,8 @@ import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.MarkEmailUnread
-import androidx.compose.material.icons.outlined.PersonAddAlt
-import androidx.compose.material.icons.outlined.PhoneCallback
+import androidx.compose.material.icons.outlined.HowToReg
+import androidx.compose.material.icons.automirrored.outlined.PhoneCallback
 import androidx.compose.material.icons.outlined.PhoneDisabled
 import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material.icons.outlined.Storage
@@ -37,7 +37,7 @@ object UnitCatalog {
             number = 1,
             title = "CALL & ROBOCALL BLOCKER",
             subtitle = "Live Caller ID, Auto-Drop & Audio Assistant",
-            icon = Icons.Outlined.PhoneCallback,
+            icon = Icons.AutoMirrored.Outlined.PhoneCallback,
             color = PgColors.Green,
             status = "",
             toggleLabel = "Auto-Block Spam Calls",
@@ -106,7 +106,7 @@ object UnitCatalog {
         blockedNumbers: Int,
         trustedNumbers: Int,
     ): List<ProtectionUnit> = listOf(
-        ProtectionUnit(1, "CALL BLOCKER", "Live Caller ID & Spam Shield", Icons.Outlined.PhoneCallback, PgColors.Green,
+        ProtectionUnit(1, "CALL BLOCKER", "Live Caller ID & Spam Shield", Icons.AutoMirrored.Outlined.PhoneCallback, PgColors.Green,
             if (settings.callProtection) "Active · Auto-Drop" else "Paused"),
         ProtectionUnit(2, "SMS FILTER", "AI Phishing & Fraud Screening", Icons.Outlined.Sms, PgColors.Cyan,
             "${events.stopped(Channel.SMS)} Scams Blocked"),
@@ -120,7 +120,7 @@ object UnitCatalog {
             if (settings.autoRejectCalls) "Active Assistant" else "Warn Only"),
         ProtectionUnit(7, "BLOCKLIST", "Numbers & domains you blocked", Icons.Outlined.Storage, PgColors.Teal,
             "$blockedNumbers Numbers Blocked"),
-        ProtectionUnit(8, "SAFE WHITELIST", "Approved Contacts & Senders", Icons.Outlined.PersonAddAlt, PgColors.Gold,
+        ProtectionUnit(8, "SAFE WHITELIST", "Approved Contacts & Senders", Icons.Outlined.HowToReg, PgColors.Gold,
             "$trustedNumbers Trusted"),
         ProtectionUnit(9, "OTP GUARD", "Stops OTP theft during calls", Icons.Outlined.Fingerprint, PgColors.Red,
             if (settings.otpGuard) "Watching" else "Off"),

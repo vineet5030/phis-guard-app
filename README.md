@@ -28,21 +28,28 @@ composeApp/src/
 │   │   ├── blocklist/   numbers/domains you block or trust
 │   │   ├── threatlog/   the Activity history
 │   │   └── settings/    on/off switches
-│   ├── ui/                                   ← one small file per piece
-│   │   ├── theme/       Colors.kt, Type.kt, Dimens.kt, PhishGuardTheme.kt
+│   ├── ui/                                   ← one small file per piece, grouped by screen
+│   │   ├── theme/       Colors, Type, Dimens, PhishGuardTheme (Material 3 dark)
 │   │   ├── strings/     Strings.kt (every word on screen, ready to translate)
-│   │   ├── components/  PgCard, PgButton, PgIcon, ShieldBadge, StatusHero, StatTile,
-│   │   │                RiskBadge, ChannelBubble, ThreatRow, ScoreMeter, ReasonList,
-│   │   │                VerdictPanel, EventDetailDialog, ProtectionToggle,
-│   │   │                PermissionCard, FilterPills, SpeedCard, EmptyState, BottomBar
-│   │   ├── screens/     HomeScreen, ActivityScreen, CheckScreen, SettingsScreen
-│   │   ├── navigation/  Tab.kt (bottom tabs)
+│   │   ├── model/       ProtectionUnit, UnitCatalog (the unit cards), LogFilter
+│   │   ├── navigation/  Tab (bottom tabs), SystemBack (Android back gesture)
+│   │   ├── components/
+│   │   │   ├── common/    GlassCard, NeonPill, GlowIcon, NeonSwitch, DotLine, SectionHeader…
+│   │   │   ├── topbar/    AppTopBar, BrandLogo, LiveDot
+│   │   │   ├── bottombar/ PgBottomBar (Material 3 navigation bar)
+│   │   │   ├── home/      HeroStatusCard, RadarSweep, HomeUnitCard
+│   │   │   ├── shield/    DefenseRing, DefenseSummaryCard, QuickScanCard, UnitTile
+│   │   │   ├── logs/      LogSearchField, LogFilterChips, LogSummaryStrip, LogRow, LogStyle
+│   │   │   ├── settings/  ProfileCard, SettingsGroup, SettingsRow
+│   │   │   └── verdict/   VerdictPanel, ScoreMeter, ReasonList, EventDetailSheet
+│   │   ├── screens/     home/, logs/, shield/, settings/  (one screen each)
 │   │   └── App.kt       puts it all together
 │   └── data/demo/       DemoData: sample scams for the preview
 ├── androidMain/         phone-only: MainActivity, call screening service,
 │                        SMS receiver, mail/chat notification listener, alerts
 ├── desktopMain/         main.kt: the Windows 11 preview window
-└── commonTest/          EngineTest: scam/safe examples + the 5 ms speed test
+├── commonTest/          EngineTest: scam/safe examples + the 5 ms speed test
+└── desktopTest/         ScreenshotTest: renders every screen to build/screenshots/*.png
 docs/                    setup, architecture & languages, roadmap
 ml/                      (next) Python training of the scoring weights
 backend/                 (later) Go reputation service shared by all users
@@ -56,8 +63,10 @@ backend/                 (later) Go reputation service shared by all users
 | Text sizes | `ui/theme/Type.kt` |
 | Spacing, corner roundness | `ui/theme/Dimens.kt` |
 | Any wording (or translate to Hindi) | `ui/strings/Strings.kt` |
-| How a card/button looks everywhere | `ui/components/PgCard.kt`, `PgButton.kt` |
+| How a card/pill/icon looks everywhere | `ui/components/common/GlassCard.kt`, `NeonPill.kt`, `GlowIcon.kt` |
 | Tabs at the bottom | `ui/navigation/Tab.kt` |
+| Protection unit cards (names, colours, stats) | `ui/model/UnitCatalog.kt` |
+| Log badges ("URL BLOCKED"…) | `ui/components/logs/LogStyle.kt` |
 | How strict detection is | `features/scoring/Thresholds.kt` |
 | Add a scam phrase | `features/scoring/ScamLexicon.kt` |
 | Add a bank/brand to protect | `features/links/BrandRegistry.kt` |
