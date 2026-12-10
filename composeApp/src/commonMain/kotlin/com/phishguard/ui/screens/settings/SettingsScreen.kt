@@ -181,12 +181,28 @@ fun SettingsScreen(
         SettingsSheet.HELP -> InfoSheet(Strings.Help, { sheet = null }) { HelpContent() }
         SettingsSheet.ABOUT -> InfoSheet(Strings.About, { sheet = null }) { AboutContent(platform.name) }
         SettingsSheet.TRUSTED -> NumberListSheet(
-            Strings.TrustedTitle, trustedNumbers, "No trusted numbers yet. Tap Not spam on a log entry to add one.",
+            Strings.TrustedTitle, trustedNumbers, "No trusted numbers yet. Type one above, or tap Not spam on a log entry.",
             onRemove = { n -> Blocklist.untrustNumber(n); notify("$n removed from Trusted Whitelist") { Blocklist.trustNumber(n) } }, onDismiss = { sheet = null },
+            onAdd = { raw ->
+                val wasBlocked = Blocklist.isBlockedNumber(raw)
+                Blocklist.trustNumber(raw)
+                notify("${Blocklist.normalizeNumber(raw)} added to Trusted Whitelist") {
+                    Blocklist.untrustNumber(raw); if (wasBlocked) Blocklist.blockNumber(raw)
+                }
+            },
+            addLabel = "Trust",
         )
         SettingsSheet.BLOCKED -> NumberListSheet(
-            Strings.BlockedTitle, blockedNumbers, "No blocked numbers yet. Tap Block sender on a log entry to add one.",
+            Strings.BlockedTitle, blockedNumbers, "No blocked numbers yet. Type one above, or tap Block sender on a log entry.",
             onRemove = { n -> Blocklist.unblockNumber(n); notify("$n unblocked") { Blocklist.blockNumber(n) } }, onDismiss = { sheet = null },
+            onAdd = { raw ->
+                val wasTrusted = Blocklist.isTrustedNumber(raw)
+                Blocklist.blockNumber(raw)
+                notify("${Blocklist.normalizeNumber(raw)} blocked: calls from it are rejected") {
+                    Blocklist.unblockNumber(raw); if (wasTrusted) Blocklist.trustNumber(raw)
+                }
+            },
+            addLabel = "Block",
         )
         SettingsSheet.CLEAR -> AlertDialog(
             onDismissRequest = { sheet = null },

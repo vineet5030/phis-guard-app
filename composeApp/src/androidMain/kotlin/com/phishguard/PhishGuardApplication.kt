@@ -1,7 +1,9 @@
 package com.phishguard
 
 import android.app.Application
+import com.phishguard.core.initPhoneNumbers
 import com.phishguard.data.storage.LocalData
+import com.phishguard.features.calls.ContactsCache
 import com.phishguard.data.storage.PrefsStore
 
 /**
@@ -11,6 +13,10 @@ import com.phishguard.data.storage.PrefsStore
 class PhishGuardApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        // Order matters: number parsing first (saved lists are re-keyed with it), then saved data,
+        // then contacts in memory. All of this happens before any call can be screened.
+        initPhoneNumbers()
         LocalData.install(PrefsStore(this))
+        ContactsCache.start(this)
     }
 }

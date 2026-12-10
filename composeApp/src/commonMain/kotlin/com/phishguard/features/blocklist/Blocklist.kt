@@ -1,5 +1,6 @@
 package com.phishguard.features.blocklist
 
+import com.phishguard.core.phoneKey
 import com.phishguard.features.links.BrandRegistry
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,21 +27,15 @@ object Blocklist {
 
     /** Puts back lists saved by an earlier run (called once at start-up). */
     fun restore(blocked: Set<String>, trusted: Set<String>, domains: Set<String>, reports: Map<String, Int>) {
-        _blockedNumbers.update { it + blocked }
-        _trustedNumbers.update { (it + trusted) - _blockedNumbers.value }
+        fun keys(set: Set<String>) = set.map { normalizeNumber(it) }.filter { it.isNotEmpty() }.toSet()
+        _blockedNumbers.update { it + keys(blocked) }
+        _trustedNumbers.update { (it + keys(trusted)) - _blockedNumbers.value }
         _blockedDomains.update { it + domains }
         _reports.update { reports + it }
     }
 
-    /** "+91 98765-43210" and "098765 43210" both become "9876543210". */
-    fun normalizeNumber(raw: String): String {
-        val digits = raw.filter { it.isDigit() }
-        return when {
-            digits.length == 12 && digits.startsWith("91") -> digits.substring(2)
-            digits.length == 11 && digits.startsWith("0") -> digits.substring(1)
-            else -> digits
-        }
-    }
+    /** "+91 98765-43210" and "098765 43210" both become "9876543210" (libphonenumber, see [phoneKey]). */
+    fun normalizeNumber(raw: String): String = phoneKey(raw)
 
     fun isBlockedNumber(raw: String) = normalizeNumber(raw) in _blockedNumbers.value
     fun isTrustedNumber(raw: String) = normalizeNumber(raw) in _trustedNumbers.value

@@ -7,6 +7,8 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.widget.Toast
+import com.phishguard.features.calls.ContactsCache
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -67,6 +69,7 @@ class MainActivity : ComponentActivity(), PlatformActions {
 
     private fun refresh() {
         permissions = permissionStatus()
+        ContactsCache.start(this)   // no-op without the contacts permission; picks it up once granted
     }
 
     override fun permissionStatus(): PermissionStatus {
@@ -79,9 +82,14 @@ class MainActivity : ComponentActivity(), PlatformActions {
     }
 
     override fun requestCallScreening() {
-        val roles = getSystemService(RoleManager::class.java) ?: return
-        if (roles.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) && !roles.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) {
-            roleRequest.launch(roles.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
+        val roles = getSystemService(RoleManager::class.java)
+        when {
+            roles == null || !roles.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) ->
+                Toast.makeText(this, "This phone doesn't offer the Caller ID & spam app setting.", Toast.LENGTH_LONG).show()
+            roles.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) ->
+                Toast.makeText(this, "PhishGuard is already your Caller ID & spam app.", Toast.LENGTH_SHORT).show()
+            // Android shows its own dialog: "Set PhishGuard as your default caller ID & spam app?"
+            else -> roleRequest.launch(roles.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
         }
     }
 

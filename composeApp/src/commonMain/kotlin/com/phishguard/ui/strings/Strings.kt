@@ -117,7 +117,7 @@ object Strings {
     const val TrustedTitle = "Trusted Whitelist"
     const val TrustedDesc = "Numbers you marked as not spam"
     const val BlockedTitle = "Blocked Numbers"
-    const val BlockedDesc = "Numbers you blocked yourself"
+    const val BlockedDesc = "Calls from these are always rejected · add or remove"
     const val PermCalls = "Call Screening Role"
     const val PermCallsDesc = "Lets PhishGuard check calls before they ring"
     const val PermSms = "Read SMS"

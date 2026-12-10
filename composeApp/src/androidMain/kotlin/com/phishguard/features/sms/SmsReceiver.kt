@@ -8,6 +8,7 @@ import com.phishguard.core.Alerts
 import com.phishguard.core.AndroidClock
 import com.phishguard.core.Channel
 import com.phishguard.core.ContactLookup
+import com.phishguard.features.calls.ContactsCache
 import com.phishguard.features.calls.CallStateTracker
 import com.phishguard.features.scoring.PhishGuardEngine
 import com.phishguard.features.settings.ProtectionSettings
@@ -36,7 +37,7 @@ class SmsReceiver : BroadcastReceiver() {
                 SmsInfo(
                     sender = sender,
                     body = body,
-                    isContact = ContactLookup.isContact(context, sender),
+                    isContact = if (ContactsCache.isLoaded) ContactsCache.contains(sender) else ContactLookup.isContact(context, sender),
                     onCallWithUnknown = onCallWithUnknown,
                 )
             )
