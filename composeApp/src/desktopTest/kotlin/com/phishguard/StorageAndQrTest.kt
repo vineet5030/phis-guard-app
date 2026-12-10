@@ -40,6 +40,9 @@ class StorageAndQrTest {
         assertEquals(QrResult.Found(text), QrFilePicker.read(png))
         val blank = File(dir, "blank.png").also { ImageIO.write(BufferedImage(200, 200, BufferedImage.TYPE_INT_RGB), "png", it) }
         assertEquals(QrResult.NoCode, QrFilePicker.read(blank))
+        val notAPicture = File(dir, "notes.png").also { it.writeText("hello") }
+        val bad = QrFilePicker.read(notAPicture)
+        kotlin.test.assertTrue(bad is QrResult.Failed && "notes.png" in bad.why, bad.toString())
         dir.deleteRecursively()
     }
 }

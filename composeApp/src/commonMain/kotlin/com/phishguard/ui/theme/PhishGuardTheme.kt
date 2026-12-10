@@ -1,5 +1,8 @@
 package com.phishguard.ui.theme
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -25,8 +28,13 @@ private val scheme = darkColorScheme(
 
 /** Material 3 dark theme with PhishGuard colours. */
 @Composable
-fun PhishGuardTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = scheme, content = content)
+fun PhishGuardTheme(largeText: Boolean = false, content: @Composable () -> Unit) {
+    // "Larger text" multiplies the phone's own font size by 1.2 for every sp-sized text in the app.
+    val density = LocalDensity.current
+    val scaled = if (largeText) Density(density.density, density.fontScale * 1.2f) else density
+    CompositionLocalProvider(LocalDensity provides scaled) {
+        MaterialTheme(colorScheme = scheme, content = content)
+    }
 }
 
 /** The colour that goes with each verdict. */

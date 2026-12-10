@@ -1,5 +1,8 @@
 package com.phishguard.ui.components.shield
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,7 +29,10 @@ import com.phishguard.ui.theme.PgType
 @Composable
 fun UnitTile(unit: ProtectionUnit, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     GlassCard(
-        modifier,
+        // Screen readers hear one sentence per tile instead of loose fragments.
+        modifier.clearAndSetSemantics {
+            contentDescription = "Module ${unit.number}, ${unit.title.lowercase()}: ${unit.subtitle}. Status: ${unit.status}."
+        },
         tint = unit.color,
         radius = Dimens.TileRadius,
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),

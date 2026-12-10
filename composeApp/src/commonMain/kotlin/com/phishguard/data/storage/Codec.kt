@@ -73,6 +73,7 @@ internal object Codec {
         "otpGuard=${s.otpGuard}",
         "autoRejectCalls=${s.autoRejectCalls}",
         "logRetention=${s.logRetention.name}",
+        "largeText=${s.largeText}",
     ).joinToString("\n")
 
     fun decodeSettings(text: String?): Settings? {
@@ -88,6 +89,7 @@ internal object Codec {
             otpGuard = b("otpGuard", d.otpGuard),
             autoRejectCalls = b("autoRejectCalls", d.autoRejectCalls),
             logRetention = LogRetention.entries.firstOrNull { it.name == m["logRetention"] } ?: d.logRetention,
+            largeText = b("largeText", d.largeText),
         )
     }
 

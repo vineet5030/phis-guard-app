@@ -34,6 +34,7 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.ktx)
             implementation(libs.zxing.core)   // QR codes from pictures, decoded on the phone
+            implementation(libs.code.scanner) // camera QR scanner from Google Play services (no camera permission)
         }
         // UI screenshot test: renders every screen to PNG (see src/desktopTest)
         val desktopTest by getting

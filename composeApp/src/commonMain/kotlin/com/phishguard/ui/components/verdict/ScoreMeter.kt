@@ -17,13 +17,15 @@ import com.phishguard.ui.theme.PgColors
 import com.phishguard.ui.theme.PgType
 import com.phishguard.ui.theme.tierColor
 import kotlin.math.roundToInt
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 
 /** Bar that fills with the risk score (0–100%). */
 @Composable
 fun ScoreMeter(score: Double, tier: RiskTier, modifier: Modifier = Modifier, color: androidx.compose.ui.graphics.Color = tierColor(tier)) {
     val c = color
     val pct = (score * 100).roundToInt().coerceIn(0, 100)
-    Column(modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "${Strings.RiskScore}: $pct percent" }) {
         Row(Modifier.fillMaxWidth()) {
             Text(Strings.RiskScore, style = PgType.Label, modifier = Modifier.weight(1f))
             Text("$pct%", style = PgType.Label.copy(color = c))

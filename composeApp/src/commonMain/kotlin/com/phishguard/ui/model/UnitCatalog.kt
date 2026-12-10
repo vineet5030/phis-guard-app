@@ -11,6 +11,7 @@ import androidx.compose.material.icons.outlined.PhoneDisabled
 import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material.icons.outlined.Storage
 import com.phishguard.core.Channel
+import com.phishguard.core.PermissionStatus
 import com.phishguard.core.RiskTier
 import com.phishguard.features.settings.Settings
 import com.phishguard.features.threatlog.ThreatEvent
@@ -29,16 +30,40 @@ object UnitCatalog {
     private fun List<ThreatEvent>.checked(channel: Channel) = count { it.channel == channel }
 
     private fun onOff(on: Boolean) = if (on) "On" else "Off"
-    private fun live(on: Boolean) = if (on) "Live" else "Off"
+
+    /**
+     * Honest status word for a protection that needs an Android integration:
+     * "Active" only when it is switched on AND Android granted the access it needs.
+     */
+    fun liveWord(on: Boolean, granted: Boolean, preview: Boolean): String = when {
+        !on -> "Off"
+        preview -> "Simulated"
+        !granted -> "Needs access"
+        else -> "Active"
+    }
+
+    /** Is each of the 4 Home protections really running (on + granted, never in preview)? */
+    fun liveFlags(settings: Settings, perms: PermissionStatus, preview: Boolean): List<Boolean> =
+        if (preview) listOf(false, false, false, false) else listOf(
+            settings.callProtection && perms.callScreening,
+            settings.smsProtection && perms.sms,
+            settings.linkProtection && (perms.sms || perms.notifications),
+            settings.emailProtection && perms.notifications,
+        )
 
     /** The 4 big cards on Home. "Caught" = blocked + warned, same as everywhere else. */
-    fun homeUnits(settings: Settings, events: List<ThreatEvent>, preview: Boolean = false): List<ProtectionUnit> {
-        fun shown(on: Boolean) = if (preview && on) "Simulated" else live(on)
+    fun homeUnits(
+        settings: Settings,
+        events: List<ThreatEvent>,
+        preview: Boolean = false,
+        perms: PermissionStatus = PermissionStatus(callScreening = false, sms = false, notifications = false),
+    ): List<ProtectionUnit> {
+        val linkAccess = perms.sms || perms.notifications
         return listOf(
         ProtectionUnit(
             number = 1,
             title = "CALL & ROBOCALL BLOCKER",
-            subtitle = "Live Caller ID, Auto-Drop & Audio Assistant",
+            subtitle = "Caller ID checks, Auto-Drop & your block list",
             icon = Icons.AutoMirrored.Outlined.PhoneCallback,
             color = PgColors.Green,
             status = "",
@@ -47,7 +72,7 @@ object UnitCatalog {
             stats = listOf(
                 "Caught" to "${events.stopped(Channel.CALL)}",
                 "Checked" to "${events.checked(Channel.CALL)}",
-                "Auto-Drop" to onOff(settings.autoRejectCalls),
+                "Screening" to liveWord(settings.callProtection, perms.callScreening, preview),
             ),
             historyLabel = "View Call Block History",
         ),
@@ -62,7 +87,7 @@ object UnitCatalog {
             enabled = settings.smsProtection,
             stats = listOf(
                 "Caught" to "${events.stopped(Channel.SMS)}",
-                "Fraud Detection" to shown(settings.smsProtection),
+                "SMS check" to liveWord(settings.smsProtection, perms.sms, preview),
                 "OTP Guard" to onOff(settings.otpGuard),
             ),
             historyLabel = "View Filtered Messages",
@@ -70,7 +95,7 @@ object UnitCatalog {
         ProtectionUnit(
             number = 3,
             title = "SCAM LINK & WEB SHIELD",
-            subtitle = "Real-time Malicious URL Scanner & Safe Browsing",
+            subtitle = "On-device link checks: look-alikes, short links, http",
             icon = Icons.Outlined.Link,
             color = PgColors.Orange,
             status = "",
@@ -78,8 +103,8 @@ object UnitCatalog {
             enabled = settings.linkProtection,
             stats = listOf(
                 "Caught" to "${events.stopped(Channel.LINK)}",
-                "Safe Browsing" to if (!settings.linkProtection) "Off" else if (preview) "Simulated" else "Active",
-                "Anti-Scam" to shown(settings.linkProtection),
+                "Checked" to "${events.checked(Channel.LINK)}",
+                "Link check" to liveWord(settings.linkProtection, linkAccess, preview),
             ),
             historyLabel = "View Web Protection Logs",
         ),
@@ -95,7 +120,7 @@ object UnitCatalog {
             stats = listOf(
                 "Caught" to "${events.stopped(Channel.EMAIL)}",
                 "Checked" to "${events.checked(Channel.EMAIL)}",
-                "Live Screening" to if (!settings.emailProtection) "Off" else if (preview) "Simulated" else "Active",
+                "Screening" to liveWord(settings.emailProtection, perms.notifications, preview),
             ),
             historyLabel = "View Email Logs",
         ),
@@ -108,24 +133,32 @@ object UnitCatalog {
         events: List<ThreatEvent>,
         blockedNumbers: Int,
         trustedNumbers: Int,
-    ): List<ProtectionUnit> = listOf(
-        ProtectionUnit(1, "CALL BLOCKER", "Live Caller ID & Spam Shield", Icons.AutoMirrored.Outlined.PhoneCallback, PgColors.Green,
-            if (settings.callProtection) "Active" else "Paused"),
-        ProtectionUnit(2, "SMS FILTER", "AI Phishing & Fraud Screening", Icons.Outlined.Sms, PgColors.Cyan,
-            "${events.stopped(Channel.SMS)} Caught"),
-        ProtectionUnit(3, "ROBOCALL KILL", "Smart Audio Voice Intercept", Icons.Outlined.PhoneDisabled, PgColors.Orange,
-            "${events.count { it.channel == Channel.CALL && it.verdict.tier == RiskTier.BLOCK }} Blocked"),
-        ProtectionUnit(4, "EMAIL SHIELD", "Inbox Phishing & Spam Filter", Icons.Outlined.MarkEmailUnread, PgColors.Blue,
-            if (settings.emailProtection) "Protected" else "Paused"),
-        ProtectionUnit(5, "URL SCANNER", "Real-time Malicious Link Check", Icons.Outlined.Link, PgColors.Cyan,
-            if (settings.linkProtection) "Scanning" else "Paused"),
-        ProtectionUnit(6, "AI VOICE SCREEN", "Automated Call Screening", Icons.Outlined.GraphicEq, PgColors.Magenta,
-            if (settings.autoRejectCalls) "Auto-Drop" else "Warn Only"),
+        preview: Boolean = false,
+        perms: PermissionStatus = PermissionStatus(callScreening = false, sms = false, notifications = false),
+    ): List<ProtectionUnit> {
+        val linkAccess = perms.sms || perms.notifications
+        // A count only means something when the protection is really running; otherwise show its state.
+        fun countOr(word: String, n: Int, label: String) = if (word == "Active") "$n $label" else word
+        val call = liveWord(settings.callProtection, perms.callScreening, preview)
+        val sms = liveWord(settings.smsProtection, perms.sms, preview)
+        return listOf(
+        ProtectionUnit(1, "CALL BLOCKER", "Caller ID & spam call checks", Icons.AutoMirrored.Outlined.PhoneCallback, PgColors.Green, call),
+        ProtectionUnit(2, "SMS FILTER", "Phishing & fraud text checks", Icons.Outlined.Sms, PgColors.Cyan,
+            countOr(sms, events.stopped(Channel.SMS), "Caught")),
+        ProtectionUnit(3, "ROBOCALL CHECK", "One-ring & robocall number rules", Icons.Outlined.PhoneDisabled, PgColors.Orange,
+            countOr(call, events.count { it.channel == Channel.CALL && it.verdict.tier == RiskTier.BLOCK }, "Blocked")),
+        ProtectionUnit(4, "EMAIL SHIELD", "Mail-app phishing & sender checks", Icons.Outlined.MarkEmailUnread, PgColors.Blue,
+            liveWord(settings.emailProtection, perms.notifications, preview)),
+        ProtectionUnit(5, "URL SCANNER", "Look-alike, short & http link checks", Icons.Outlined.Link, PgColors.Cyan,
+            liveWord(settings.linkProtection, linkAccess, preview)),
+        ProtectionUnit(6, "AUTO-DROP", "Rejects calls scored 85% or more", Icons.Outlined.GraphicEq, PgColors.Magenta,
+            if (preview) "Simulated" else if (settings.autoRejectCalls) "On" else "Warn only"),
         ProtectionUnit(7, "BLOCKLIST", "Numbers & domains you blocked", Icons.Outlined.Storage, PgColors.Teal,
             "$blockedNumbers Blocked"),
         ProtectionUnit(8, "SAFE WHITELIST", "Approved Contacts & Senders", Icons.Outlined.HowToReg, PgColors.Gold,
             "$trustedNumbers Trusted"),
-        ProtectionUnit(9, "OTP GUARD", "Stops OTP theft during calls", Icons.Outlined.Fingerprint, PgColors.Red,
-            if (settings.otpGuard) "Watching" else "Off"),
+        ProtectionUnit(9, "OTP GUARD", "Warns about OTP texts during calls", Icons.Outlined.Fingerprint, PgColors.Red,
+            liveWord(settings.otpGuard, perms.sms, preview)),
     )
+    }
 }

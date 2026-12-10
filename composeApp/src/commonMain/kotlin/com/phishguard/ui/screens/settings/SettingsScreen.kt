@@ -32,6 +32,7 @@ import com.phishguard.ui.components.settings.StatusContent
 import com.phishguard.ui.components.settings.TestCenterContent
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Sms
+import androidx.compose.material.icons.outlined.TextIncrease
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -140,12 +141,17 @@ fun SettingsScreen(
             item {
                 SettingsGroup(Strings.SectionStatus, rows = listOf(
                     { SettingsRow(Icons.Outlined.MonitorHeart, Strings.StatusTitle, Strings.StatusDesc, RowEnd.Chevron, onClick = { sheet = SettingsSheet.STATUS }) },
-                    { SettingsRow(Icons.Outlined.PrivacyTip, Strings.PrivacyTitle, Strings.PrivacyDesc, RowEnd.Chevron, onClick = { sheet = SettingsSheet.PRIVACY }) },
+                    { SettingsRow(Icons.Outlined.PrivacyTip, Strings.PrivacyTitle,
+                        "Saved after restart: settings, lists, answers. Log: " +
+                            if (settings.logRetention == LogRetention.SESSION) "not saved" else settings.logRetention.label.lowercase(),
+                        RowEnd.Chevron, onClick = { sheet = SettingsSheet.PRIVACY }) },
                     { SettingsRow(Icons.Outlined.FactCheck, Strings.TestCenterTitle, Strings.TestCenterDesc, RowEnd.Chevron, onClick = { sheet = SettingsSheet.TESTS }) },
                 ))
             }
             item {
                 SettingsGroup(Strings.SectionSystem, rows = listOf(
+                    { SettingsRow(Icons.Outlined.TextIncrease, "Larger text", "Makes all text in PhishGuard 20% bigger",
+                        RowEnd.Switch(settings.largeText, { v -> set { it.copy(largeText = v) } }, PgColors.Teal)) },
                     { SettingsRow(Icons.Outlined.Science, Strings.LoadDemo, Strings.LoadDemoDesc, RowEnd.Chevron, onClick = {
                         when (val r = DemoData.load()) {
                             is DemoData.LoadResult.Loaded -> notify("${Strings.DemoLoaded}: ${r.count} sample entries added", null)

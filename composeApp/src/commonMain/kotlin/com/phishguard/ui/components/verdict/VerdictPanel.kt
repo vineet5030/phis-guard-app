@@ -19,6 +19,7 @@ import com.phishguard.ui.model.NextStep
 import com.phishguard.ui.model.RiskWording
 import com.phishguard.ui.strings.Strings
 import com.phishguard.ui.theme.PgType
+import com.phishguard.ui.theme.PgColors
 import com.phishguard.ui.theme.verdictColor
 
 /** The full result of a check: verdict, score bar, time taken and the reasons. */
@@ -38,14 +39,15 @@ fun VerdictPanel(verdict: Verdict, modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(14.dp))
         ScoreMeter(verdict.score, verdict.tier, color = c)
-        Text(RiskWording.legend(), style = PgType.Caption, modifier = Modifier.padding(top = 6.dp))
+        // Next step first: it's what the user needs most, before the details.
+        Spacer(Modifier.height(14.dp))
+        Text("What to do", style = PgType.Subtitle.copy(color = c))
+        Text(NextStep.of(verdict), style = PgType.Body.copy(color = PgColors.TextPrimary), modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(14.dp))
         Text(RiskWording.reasonsHeader(verdict), style = PgType.Subtitle)
         Spacer(Modifier.height(6.dp))
         ReasonList(verdict.reasons, c)
-        Spacer(Modifier.height(14.dp))
-        Text("What to do", style = PgType.Subtitle)
-        Text(NextStep.of(verdict), style = PgType.Body, modifier = Modifier.padding(top = 4.dp))
+        Text(RiskWording.legend(), style = PgType.Caption, modifier = Modifier.padding(top = 10.dp))
     }
 }
 

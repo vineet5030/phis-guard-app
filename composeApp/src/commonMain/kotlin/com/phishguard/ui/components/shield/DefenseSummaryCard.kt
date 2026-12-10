@@ -16,10 +16,16 @@ import com.phishguard.ui.theme.PgType
 
 /** "TOTAL SPAM DEFENSE" card: auto-block ring plus the same counts Home and Logs show. */
 @Composable
-fun DefenseSummaryCard(counts: ThreatCounts, preview: Boolean, modifier: Modifier = Modifier) {
+fun DefenseSummaryCard(counts: ThreatCounts, preview: Boolean, modifier: Modifier = Modifier, live: Boolean = true) {
     GlassCard(modifier) {
         Text(Strings.TotalDefense, style = PgType.Title, modifier = Modifier.align(Alignment.CenterHorizontally))
-        DefenseRing(counts.autoBlockRate, Modifier.align(Alignment.CenterHorizontally).padding(vertical = 10.dp), preview = preview)
+        DefenseRing(counts.autoBlockRate, Modifier.align(Alignment.CenterHorizontally).padding(vertical = 10.dp), preview = preview, live = live)
+        Text(
+            if (counts.caught == 0) "No threats caught yet" else "${counts.blocked} of ${counts.caught} threats caught were auto-blocked",
+            style = PgType.Subtitle,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
+        )
         Text(
             Strings.RateExplained,
             style = PgType.Caption,

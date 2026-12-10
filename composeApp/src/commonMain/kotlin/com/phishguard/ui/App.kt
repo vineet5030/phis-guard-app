@@ -55,9 +55,9 @@ fun PhishGuardApp(
     startTab: Tab = Tab.HOME,
     animate: Boolean = true,
 ) {
-    PhishGuardTheme {
+    val settings by ProtectionSettings.state.collectAsState()
+    PhishGuardTheme(largeText = settings.largeText) {
         val events by ThreatLog.events.collectAsState()
-        val settings by ProtectionSettings.state.collectAsState()
         val blocked by Blocklist.blockedNumbers.collectAsState()
         val trusted by Blocklist.trustedNumbers.collectAsState()
         var tab by rememberSaveable { mutableStateOf(startTab) }
@@ -98,9 +98,10 @@ fun PhishGuardApp(
                             },
                             animate = animate,
                             preview = platform.isPreview,
+                            permissions = permissions,
                         )
                         Tab.LOGS -> LogsScreen(events, logFilter, { logFilter = it }, { openEvent = it }, pad)
-                        Tab.SHIELD -> ShieldScreen(settings, events, blocked.size, trusted.size, platform, pad)
+                        Tab.SHIELD -> ShieldScreen(settings, events, blocked.size, trusted.size, platform, pad, permissions = permissions, live = fullyProtected)
                         Tab.SETTINGS -> SettingsScreen(
                             settings, permissions, platform, blocked, trusted, fullyProtected, pad, notify,
                         )

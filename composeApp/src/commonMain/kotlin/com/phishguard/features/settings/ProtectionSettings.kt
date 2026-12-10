@@ -15,6 +15,8 @@ data class Settings(
     val autoRejectCalls: Boolean = true,
     /** How long the activity log is kept on the device. Lists and settings are kept until you delete them. */
     val logRetention: LogRetention = LogRetention.DAYS_30,
+    /** Bigger text across the app (on top of the phone's own font size). */
+    val largeText: Boolean = false,
 )
 
 /** Activity-log retention choices shown in Privacy & Data. */

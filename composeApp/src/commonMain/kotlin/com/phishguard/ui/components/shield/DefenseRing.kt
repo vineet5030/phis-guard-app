@@ -20,14 +20,18 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.phishguard.ui.strings.Strings
+import com.phishguard.ui.model.Format
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import com.phishguard.ui.theme.PgColors
 import com.phishguard.ui.theme.PgType
 
 /** The glowing cyan→green ring with "ACTIVE / 99.4% / Block Rate" inside. */
 @Composable
-fun DefenseRing(percent: Double?, modifier: Modifier = Modifier, diameter: Dp = 180.dp, preview: Boolean = false) {
+fun DefenseRing(percent: Double?, modifier: Modifier = Modifier, diameter: Dp = 180.dp, preview: Boolean = false, live: Boolean = true) {
     val progress by animateFloatAsState(((percent ?: 0.0) / 100.0).toFloat().coerceIn(0f, 1f), tween(1200), label = "ring")
-    Box(modifier.size(diameter), contentAlignment = Alignment.Center) {
+    val spoken = if (percent == null) "No threats caught yet" else "Auto-blocked ${Format.percent(percent)} of threats caught"
+    Box(modifier.size(diameter).clearAndSetSemantics { contentDescription = spoken }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = diameter.toPx() * 0.07f
             val inset = stroke / 2 + diameter.toPx() * 0.06f
@@ -45,8 +49,11 @@ fun DefenseRing(percent: Double?, modifier: Modifier = Modifier, diameter: Dp = 
             )
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(if (preview) Strings.Simulation else Strings.Active, style = PgType.Label.copy(color = if (preview) PgColors.Warn else PgColors.Green))
-            Text(if (percent == null) "—" else "${(percent * 10).toInt() / 10.0}%", style = PgType.Display)
+            Text(
+                when { preview -> Strings.Simulation; live -> Strings.Active; else -> "NOT FULLY LIVE" },
+                style = PgType.Label.copy(color = if (preview || !live) PgColors.Warn else PgColors.Green),
+            )
+            Text(if (percent == null) "—" else Format.percent(percent), style = PgType.Display)
             Text(if (percent == null) Strings.NoThreatsYet else Strings.BlockRate, style = PgType.Body)
         }
     }

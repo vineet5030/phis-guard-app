@@ -27,7 +27,15 @@ interface PlatformActions {
      * code in it, on the device. Needs no camera or storage permission on Android.
      */
     fun pickQrImage(onResult: (QrResult) -> Unit) {
-        onResult(QrResult.Failed("QR reading isn't available here"))
+        onResult(QrResult.Failed("QR reading isn't available here."))
+    }
+
+    /** Can this device scan a QR code with the camera? */
+    val supportsQrCamera: Boolean get() = false
+
+    /** Opens a camera QR scanner (Android with Google Play services). */
+    fun scanQrWithCamera(onResult: (QrResult) -> Unit) {
+        onResult(QrResult.Failed("Camera scanning isn't available here. Use Choose QR image."))
     }
 }
 

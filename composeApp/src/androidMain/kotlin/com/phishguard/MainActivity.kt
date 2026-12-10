@@ -22,6 +22,9 @@ import com.phishguard.core.AndroidClock
 import com.phishguard.core.PermissionStatus
 import com.phishguard.core.PlatformActions
 import com.phishguard.core.QrResult
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.phishguard.features.links.QrImageReader
 import com.phishguard.core.hasPermission
 import com.phishguard.ui.PhishGuardApp
@@ -99,6 +102,26 @@ class MainActivity : ComponentActivity(), PlatformActions {
     override fun timeLabel(): String = AndroidClock.label()
 
     override val supportsQr = true
+
+    // Camera QR: Google's code scanner opens its own camera screen, so the app needs no camera permission.
+    override val supportsQrCamera = true
+
+    override fun scanQrWithCamera(onResult: (QrResult) -> Unit) {
+        try {
+            val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+            GmsBarcodeScanning.getClient(this, options).startScan()
+                .addOnSuccessListener { code ->
+                    val text = code.rawValue
+                    onResult(if (text.isNullOrBlank()) QrResult.NoCode else QrResult.Found(text))
+                }
+                .addOnCanceledListener { onResult(QrResult.Cancelled) }
+                .addOnFailureListener {
+                    onResult(QrResult.Failed("Camera scanning isn't available on this phone (needs Google Play services). Use QR from photo instead."))
+                }
+        } catch (e: Exception) {
+            onResult(QrResult.Failed("Camera scanning isn't available on this phone. Use QR from photo instead."))
+        }
+    }
 
     override fun pickQrImage(onResult: (QrResult) -> Unit) {
         qrCallback = onResult

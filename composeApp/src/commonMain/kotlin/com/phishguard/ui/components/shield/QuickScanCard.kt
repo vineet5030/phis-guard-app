@@ -12,6 +12,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.AssistChip
@@ -40,8 +43,11 @@ fun QuickScanCard(
     samples: Map<String, String>,
     onScan: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Null hides the QR button (platform can't read QR codes). */
-    onQr: (() -> Unit)? = null,
+    /** Null hides the QR-from-picture button (platform can't read QR codes). */
+    onQrImage: (() -> Unit)? = null,
+    qrImageLabel: String = "Choose QR image",
+    /** Null hides the camera button (no camera scanner on this device). */
+    onQrCamera: (() -> Unit)? = null,
     /** Short result line under the buttons, e.g. "No QR code found in that picture". */
     note: String? = null,
 ) {
@@ -78,11 +84,10 @@ fun QuickScanCard(
             ),
         )
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         Button(
             onClick = onScan,
             enabled = input.isNotBlank(),
-            modifier = Modifier.weight(1f).height(48.dp),
+            modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = PgColors.Cyan,
@@ -95,19 +100,41 @@ fun QuickScanCard(
             Spacer(Modifier.padding(4.dp))
             Text(Strings.ScanNow, style = PgType.Subtitle.copy(color = LocalContentColor.current))
         }
-        if (onQr != null) {
-            OutlinedButton(
-                onClick = onQr,
-                modifier = Modifier.height(48.dp),
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, PgColors.Cyan.copy(alpha = 0.6f)),
+        if (onQrImage != null || onQrCamera != null) {
+            Row(
+                Modifier.fillMaxWidth().padding(top = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Icon(Icons.Outlined.QrCodeScanner, null, tint = PgColors.Cyan)
-                Spacer(Modifier.padding(3.dp))
-                Text("QR", style = PgType.Subtitle.copy(color = PgColors.Cyan))
+                onQrImage?.let { QrButton(qrImageLabel, Icons.Outlined.Image, it, Modifier.weight(1f)) }
+                onQrCamera?.let { QrButton("Scan with camera", Icons.Outlined.QrCodeScanner, it, Modifier.weight(1f)) }
             }
+            Text(
+                "QR: pick a screenshot or photo of a QR code${if (onQrCamera != null) ", or use the camera" else ""}. " +
+                    "You'll see what it contains and its risk first. Nothing is opened.",
+                style = PgType.Caption,
+                modifier = Modifier.padding(top = 6.dp),
+            )
         }
+        if (note != null) {
+            Text(
+                note,
+                style = PgType.Body.copy(color = if (note.startsWith("⚠")) PgColors.Warn else PgColors.TextPrimary),
+                modifier = Modifier.padding(top = 8.dp),
+            )
         }
-        if (note != null) Text(note, style = PgType.Caption, modifier = Modifier.padding(top = 6.dp))
+    }
+}
+
+@Composable
+private fun QrButton(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 48.dp),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, PgColors.Cyan.copy(alpha = 0.6f)),
+    ) {
+        Icon(icon, null, tint = PgColors.Cyan)
+        Spacer(Modifier.padding(3.dp))
+        Text(label, style = PgType.Label.copy(color = PgColors.Cyan), maxLines = 1)
     }
 }

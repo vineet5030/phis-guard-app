@@ -38,6 +38,11 @@ import com.phishguard.ui.components.topbar.AppTopBar
 import com.phishguard.ui.model.LogFilter
 import com.phishguard.ui.model.RiskFilter
 import com.phishguard.ui.model.ThreatCounts
+import com.phishguard.data.storage.LocalData
+import com.phishguard.features.settings.LogRetention
+import com.phishguard.features.settings.ProtectionSettings
+import com.phishguard.ui.theme.PgType
+import androidx.compose.runtime.collectAsState
 import com.phishguard.core.dateTimeLabel
 import com.phishguard.core.localEpochDay
 import com.phishguard.core.nowMillis
@@ -89,6 +94,15 @@ fun LogsScreen(
                 )
             }
             LogSummaryStrip(ThreatCounts.of(events))
+            val retention by ProtectionSettings.state.collectAsState()
+            Text(
+                when {
+                    !LocalData.isPersistent -> "Not saved: this view keeps the log in memory only."
+                    retention.logRetention == LogRetention.SESSION -> "This log is not saved: it clears when the app closes. Change in Settings → Privacy & Data."
+                    else -> "Saved on this device for ${retention.logRetention.label.lowercase()}. Change in Settings → Privacy & Data."
+                },
+                style = PgType.Caption,
+            )
         }
         LazyColumn(
             contentPadding = PaddingValues(

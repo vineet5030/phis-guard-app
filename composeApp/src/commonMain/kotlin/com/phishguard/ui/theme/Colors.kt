@@ -20,7 +20,7 @@ object PgColors {
     // Text
     val TextPrimary = Color(0xFFF1F5F9)
     val TextSecondary = Color(0xFFA9B6C3)
-    val TextMuted = Color(0xFF6E8090)
+    val TextMuted = Color(0xFF8C9DAD)   // ≈ 6:1 on the dark background (was 3.9:1)
 
     // Accents (one per protection unit)
     val Green = Color(0xFF34D399)

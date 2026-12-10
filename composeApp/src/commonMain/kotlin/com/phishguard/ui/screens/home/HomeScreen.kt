@@ -28,6 +28,7 @@ import com.phishguard.ui.model.ThreatCounts
 import com.phishguard.ui.model.UnitCatalog
 import com.phishguard.ui.strings.Strings
 import com.phishguard.ui.theme.Dimens
+import com.phishguard.core.PermissionStatus
 import com.phishguard.ui.theme.PgColors
 
 /** Home: "phone is secured" hero + the 4 big protection unit cards. */
@@ -41,10 +42,12 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     animate: Boolean = true,
     preview: Boolean = false,
+    permissions: PermissionStatus = PermissionStatus(callScreening = false, sms = false, notifications = false),
 ) {
-    val units = UnitCatalog.homeUnits(settings, events, preview)
+    val units = UnitCatalog.homeUnits(settings, events, preview, permissions)
     val blocked = ThreatCounts.of(events).caught
-    val coverage = units.count { it.enabled } * 100 / units.size
+    // Live coverage = protections that are switched on AND have Android's permission (never in preview).
+    val coverage = UnitCatalog.liveFlags(settings, permissions, preview).count { it } * 100 / units.size
     val toggles: List<(Boolean) -> Unit> = listOf(
         { v -> ProtectionSettings.update { it.copy(callProtection = v) } },
         { v -> ProtectionSettings.update { it.copy(smsProtection = v) } },
