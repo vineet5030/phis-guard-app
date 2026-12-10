@@ -27,7 +27,7 @@ import com.phishguard.ui.theme.PgType
 
 /** Top card on Settings. PhishGuard needs no account, so it describes this phone. */
 @Composable
-fun ProfileCard(deviceName: String, protected: Boolean, modifier: Modifier = Modifier) {
+fun ProfileCard(deviceName: String, protected: Boolean, preview: Boolean = false, modifier: Modifier = Modifier) {
     GlassCard(modifier, tint = PgColors.Green) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(contentAlignment = Alignment.BottomCenter) {
@@ -36,13 +36,15 @@ fun ProfileCard(deviceName: String, protected: Boolean, modifier: Modifier = Mod
                         .border(2.dp, PgColors.Green, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Outlined.PhoneAndroid, null, tint = PgColors.Green, modifier = Modifier.size(32.dp)) }
-                NeonPill(if (protected) Strings.Protected else Strings.Off, PgColors.Green, filled = true, modifier = Modifier.offset(y = 8.dp))
+                NeonPill(
+                    when { preview -> Strings.Preview; protected -> Strings.Protected; else -> Strings.Off },
+                    if (preview) PgColors.Warn else PgColors.Green, filled = true, modifier = Modifier.offset(y = 8.dp))
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(Strings.ProfileName, style = PgType.Title)
                 Text(deviceName, style = PgType.Body)
-                Text(Strings.ProfilePlan, style = PgType.Caption)
+                Text(if (preview) Strings.PreviewPlan else Strings.ProfilePlan, style = PgType.Caption)
             }
         }
     }

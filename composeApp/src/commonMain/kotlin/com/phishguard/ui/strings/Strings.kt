@@ -112,5 +112,12 @@ object Strings {
     const val About = "About PhishGuard"
     const val AboutDesc = "Version 0.2.0 · Runs fully on this device"
     const val ClearActivity = "Clear Activity Log"
-    const val PreviewNote = "Windows preview: permissions only work on an Android phone."
+    const val PhoneOnly = "Android only"
+    const val Preview = "Preview"
+    const val PreviewPlan = "Windows preview · protection simulated"
+    const val PreviewStatus = "Preview · simulated"
+    const val HeroPreview = "PREVIEW MODE"
+    const val HeroShieldSimulated = "AI Shield: SIMULATED (demo data)"
+    const val Simulated = "Simulated"
+    const val PreviewNote = "Windows preview: no real calls or SMS here, so protection is simulated with demo data. Permissions work only on an Android phone."
 }

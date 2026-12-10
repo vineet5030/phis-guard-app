@@ -21,7 +21,8 @@ import java.time.format.DateTimeFormatter
 private object DesktopPreview : PlatformActions {
     override val name = "Windows preview"
     override val isPreview = true
-    override fun permissionStatus() = PermissionStatus(callScreening = true, sms = true, notifications = true)
+    // A PC has no calls or SMS, so nothing is really granted. The UI shows "Android only".
+    override fun permissionStatus() = PermissionStatus(callScreening = false, sms = false, notifications = false)
     override fun requestCallScreening() {}
     override fun requestSmsAccess() {}
     override fun openNotificationAccess() {}

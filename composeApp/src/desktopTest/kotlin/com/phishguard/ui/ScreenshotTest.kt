@@ -28,6 +28,36 @@ class ScreenshotTest {
         override fun timeLabel() = "12:30"
     }
 
+    private object WindowsPreview : PlatformActions by FakePhone {
+        override val name = "Windows preview"
+        override val isPreview = true
+        override fun permissionStatus() = PermissionStatus(callScreening = false, sms = false, notifications = false)
+    }
+
+    private fun render(platform: PlatformActions, tab: Tab, file: String) {
+        val density = 2.625f
+        val scene = ImageComposeScene(
+            width = (412 * density).toInt(),
+            height = (915 * density).toInt(),
+            density = Density(density),
+        ) {
+            PhishGuardApp(platform, platform.permissionStatus(), startTab = tab, animate = false)
+        }
+        scene.render(0)
+        val png = scene.render(2_000_000_000L).encodeToData()!!.bytes
+        File("build/screenshots").apply { mkdirs() }.resolve(file).writeBytes(png)
+        scene.close()
+        assertTrue(png.size > 20_000, "$file looks blank")
+    }
+
+    /** The Windows preview must say "simulated", not claim live protection. */
+    @Test
+    fun renderWindowsPreviewMode() {
+        DemoData.load()
+        render(WindowsPreview, Tab.HOME, "preview_home.png")
+        render(WindowsPreview, Tab.SETTINGS, "preview_settings.png")
+    }
+
     @Test
     fun renderEveryTab() {
         DemoData.load()

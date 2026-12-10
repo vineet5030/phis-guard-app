@@ -27,8 +27,11 @@ fun HeroStatusCard(
     coveragePercent: Int,
     modifier: Modifier = Modifier,
     animate: Boolean = true,
+    preview: Boolean = false,
 ) {
-    val color = if (secured) PgColors.Green else PgColors.Warn
+    val color = if (secured && !preview) PgColors.Green else PgColors.Warn
+    val title = when { preview -> Strings.HeroPreview; secured -> Strings.HeroSecured; else -> Strings.HeroAtRisk }
+    val sub = when { preview -> Strings.HeroShieldSimulated; secured -> Strings.HeroShieldOn; else -> Strings.HeroShieldPartial }
     GlassCard(modifier, contentPadding = PaddingValues(0.dp)) {
         Box(Modifier.fillMaxWidth().height(150.dp)) {
             RadarSweep(color, Modifier.matchParentSize(), animate)
@@ -36,9 +39,9 @@ fun HeroStatusCard(
                 Modifier.align(Alignment.Center).padding(horizontal = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(if (secured) Strings.HeroSecured else Strings.HeroAtRisk, style = PgType.HeroTitle, textAlign = TextAlign.Center)
+                Text(title, style = PgType.HeroTitle, textAlign = TextAlign.Center)
                 Text(
-                    if (secured) Strings.HeroShieldOn else Strings.HeroShieldPartial,
+                    sub,
                     style = PgType.Subtitle.copy(color = color),
                     modifier = Modifier.padding(top = 4.dp),
                 )
@@ -46,7 +49,7 @@ fun HeroStatusCard(
         }
         HorizontalDivider(color = PgColors.Divider, modifier = Modifier.padding(horizontal = 20.dp))
         DotLine(
-            listOf(Strings.ThreatsBlocked to "$threatsBlocked", Strings.LiveCoverage to "$coveragePercent%"),
+            listOf(Strings.ThreatsBlocked to "$threatsBlocked", Strings.LiveCoverage to if (preview) Strings.Simulated else "$coveragePercent%"),
             center = true,
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 12.dp),
         )

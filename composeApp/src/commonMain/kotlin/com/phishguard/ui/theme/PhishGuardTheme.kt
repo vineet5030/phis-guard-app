@@ -35,3 +35,7 @@ fun tierColor(tier: RiskTier): Color = when (tier) {
     RiskTier.WARN -> PgColors.Warn
     RiskTier.BLOCK -> PgColors.Danger
 }
+
+/** Colour for a whole verdict: like [tierColor], but "low risk" allowed items get teal. */
+fun verdictColor(v: com.phishguard.core.Verdict): Color =
+    if (com.phishguard.ui.model.RiskWording.isLowRisk(v)) PgColors.Teal else tierColor(v.tier)

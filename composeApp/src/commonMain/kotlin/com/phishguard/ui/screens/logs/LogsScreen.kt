@@ -9,7 +9,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
@@ -25,11 +30,13 @@ import com.phishguard.features.threatlog.ThreatEvent
 import com.phishguard.ui.components.common.EmptyMessage
 import com.phishguard.ui.components.logs.DayHeader
 import com.phishguard.ui.components.logs.LogFilterChips
+import com.phishguard.ui.components.logs.LogFilterSheet
 import com.phishguard.ui.components.logs.LogRow
 import com.phishguard.ui.components.logs.LogSearchField
 import com.phishguard.ui.components.logs.LogSummaryStrip
 import com.phishguard.ui.components.topbar.AppTopBar
 import com.phishguard.ui.model.LogFilter
+import com.phishguard.ui.model.RiskFilter
 import com.phishguard.ui.strings.Strings
 import com.phishguard.ui.theme.Dimens
 import com.phishguard.ui.theme.PgColors
@@ -45,18 +52,23 @@ fun LogsScreen(
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
+    var risk by remember { mutableStateOf(RiskFilter.ANY) }
+    var showFilters by remember { mutableStateOf(false) }
     val counts = remember(events) {
         LogFilter.entries.associateWith { f -> events.count { f.channel == null || it.channel == f.channel } }
     }
     val shown = events.filter { e ->
         (filter.channel == null || e.channel == filter.channel) &&
+            (risk.tier == null || e.verdict.tier == risk.tier) &&
             (query.isBlank() || e.source.contains(query, true) || e.preview.contains(query, true))
     }
 
     Column(modifier.fillMaxSize()) {
         AppTopBar(title = Strings.LogsTitle) {
-            IconButton(onClick = { onFilterChange(LogFilter.ALL); query = "" }) {
-                Icon(Icons.Outlined.Tune, "Reset filters", tint = PgColors.TextPrimary)
+            IconButton(onClick = { showFilters = true }) {
+                BadgedBox(badge = { if (risk != RiskFilter.ANY) Badge(containerColor = PgColors.Green) }) {
+                    Icon(Icons.Outlined.Tune, "Filters", tint = PgColors.TextPrimary)
+                }
             }
         }
         Column(
@@ -65,6 +77,13 @@ fun LogsScreen(
         ) {
             LogSearchField(query, { query = it })
             LogFilterChips(filter, counts, onFilterChange)
+            if (risk != RiskFilter.ANY) {
+                AssistChip(
+                    onClick = { risk = RiskFilter.ANY },
+                    label = { Text("Risk: ${risk.label}  ✕") },
+                    colors = AssistChipDefaults.assistChipColors(labelColor = PgColors.Green),
+                )
+            }
             LogSummaryStrip(
                 blocked = events.count { it.verdict.tier == RiskTier.BLOCK },
                 warned = events.count { it.verdict.tier == RiskTier.WARN },
@@ -86,5 +105,17 @@ fun LogsScreen(
                 LogRow(e, onClick = { onOpen(e) })
             }
         }
+    }
+
+    if (showFilters) {
+        LogFilterSheet(
+            channel = filter,
+            risk = risk,
+            counts = counts,
+            onChannel = onFilterChange,
+            onRisk = { risk = it },
+            onReset = { onFilterChange(LogFilter.ALL); risk = RiskFilter.ANY; query = "" },
+            onDismiss = { showFilters = false },
+        )
     }
 }

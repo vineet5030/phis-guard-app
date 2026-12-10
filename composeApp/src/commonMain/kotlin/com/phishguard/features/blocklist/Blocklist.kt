@@ -63,6 +63,12 @@ object Blocklist {
         _blockedNumbers.update { it - n }
     }
 
+    /** Remove a number from the trusted list. */
+    fun untrustNumber(raw: String) {
+        val n = normalizeNumber(raw)
+        _trustedNumbers.update { it - n }
+    }
+
     fun blockDomain(host: String) {
         _blockedDomains.update { it + BrandRegistry.registrableDomain(host.lowercase()) }
     }

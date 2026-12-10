@@ -1,9 +1,8 @@
 package com.phishguard.ui.components.logs
 
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -15,7 +14,8 @@ import androidx.compose.ui.unit.dp
 import com.phishguard.ui.model.LogFilter
 import com.phishguard.ui.theme.PgColors
 
-/** "All (248) · Calls (184) · SMS (64) …" scrollable Material 3 filter chips. */
+/** "All (248) · Calls (184) · SMS (64) …" Material 3 filter chips. They wrap to a second line on narrow phones. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LogFilterChips(
     selected: LogFilter,
@@ -23,7 +23,7 @@ fun LogFilterChips(
     onSelect: (LogFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
         LogFilter.entries.forEach { f ->
             val isSel = f == selected
             FilterChip(

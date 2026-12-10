@@ -39,6 +39,7 @@ fun HomeScreen(
     onOpenLogs: (Channel?) -> Unit,
     modifier: Modifier = Modifier,
     animate: Boolean = true,
+    preview: Boolean = false,
 ) {
     val units = UnitCatalog.homeUnits(settings, events)
     val blocked = events.count { it.verdict.tier != RiskTier.ALLOW }
@@ -53,8 +54,8 @@ fun HomeScreen(
 
     Column(modifier.fillMaxSize()) {
         AppTopBar(
-            status = if (fullyProtected) Strings.LiveActive else Strings.ProtectionOff,
-            statusOk = fullyProtected,
+            status = when { preview -> Strings.PreviewStatus; fullyProtected -> Strings.LiveActive; else -> Strings.ProtectionOff },
+            statusOk = fullyProtected && !preview,
         ) {
             IconButton(onClick = { onOpenLogs(null) }) {
                 BadgedBox(badge = { if (blocked > 0) Badge(containerColor = PgColors.Danger) { Text("$blocked") } }) {
@@ -71,7 +72,7 @@ fun HomeScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
         ) {
-            item { HeroStatusCard(fullyProtected, blocked, coverage, animate = animate) }
+            item { HeroStatusCard(fullyProtected, blocked, coverage, animate = animate, preview = preview) }
             item { SectionHeader(Strings.CoreUnits, suffix = "(${units.size} ${Strings.Units})") }
             items(units.indices.toList(), key = { units[it].number }) { i ->
                 HomeUnitCard(units[i], toggles[i], onViewHistory = { onOpenLogs(channels[i]) })

@@ -20,8 +20,8 @@ import kotlin.math.roundToInt
 
 /** Bar that fills with the risk score (0–100%). */
 @Composable
-fun ScoreMeter(score: Double, tier: RiskTier, modifier: Modifier = Modifier) {
-    val c = tierColor(tier)
+fun ScoreMeter(score: Double, tier: RiskTier, modifier: Modifier = Modifier, color: androidx.compose.ui.graphics.Color = tierColor(tier)) {
+    val c = color
     val pct = (score * 100).roundToInt().coerceIn(0, 100)
     Column(modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth()) {

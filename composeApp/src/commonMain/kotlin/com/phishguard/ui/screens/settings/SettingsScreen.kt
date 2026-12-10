@@ -29,6 +29,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.BorderStroke
@@ -38,6 +42,11 @@ import com.phishguard.data.demo.DemoData
 import com.phishguard.features.settings.ProtectionSettings
 import com.phishguard.features.settings.Settings
 import com.phishguard.features.threatlog.ThreatLog
+import com.phishguard.features.blocklist.Blocklist
+import com.phishguard.ui.components.common.InfoSheet
+import com.phishguard.ui.components.settings.AboutContent
+import com.phishguard.ui.components.settings.HelpContent
+import com.phishguard.ui.components.settings.NumberListSheet
 import com.phishguard.ui.components.settings.ProfileCard
 import com.phishguard.ui.components.settings.RowEnd
 import com.phishguard.ui.components.settings.SettingsGroup
@@ -54,17 +63,19 @@ fun SettingsScreen(
     settings: Settings,
     permissions: PermissionStatus,
     platform: PlatformActions,
-    blockedNumbers: Int,
-    trustedNumbers: Int,
+    blockedNumbers: Set<String>,
+    trustedNumbers: Set<String>,
     fullyProtected: Boolean,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
     fun set(change: (Settings) -> Settings) = ProtectionSettings.update(change)
+    var sheet by remember { mutableStateOf<SettingsSheet?>(null) }
+    val preview = platform.isPreview
 
     Column(modifier.fillMaxSize()) {
         AppTopBar(title = Strings.SettingsTitle) {
-            IconButton(onClick = {}) { Icon(Icons.AutoMirrored.Outlined.HelpOutline, Strings.Help, tint = PgColors.TextPrimary) }
+            IconButton(onClick = { sheet = SettingsSheet.HELP }) { Icon(Icons.AutoMirrored.Outlined.HelpOutline, Strings.Help, tint = PgColors.TextPrimary) }
         }
         LazyColumn(
             contentPadding = PaddingValues(
@@ -75,7 +86,7 @@ fun SettingsScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(Dimens.GapLarge),
         ) {
-            item { ProfileCard(platform.name, fullyProtected) }
+            item { ProfileCard(platform.name, fullyProtected, preview) }
             item {
                 SettingsGroup(Strings.SectionBlocking, rows = listOf(
                     { SettingsRow(Icons.AutoMirrored.Outlined.PhoneCallback, Strings.CallsTitle, Strings.CallsDesc,
@@ -86,8 +97,8 @@ fun SettingsScreen(
                         RowEnd.Switch(settings.linkProtection, { v -> set { it.copy(linkProtection = v) } }, PgColors.Orange)) },
                     { SettingsRow(Icons.Outlined.MarkEmailUnread, Strings.EmailTitle, Strings.EmailDesc,
                         RowEnd.Switch(settings.emailProtection, { v -> set { it.copy(emailProtection = v) } }, PgColors.Purple)) },
-                    { SettingsRow(Icons.Outlined.VerifiedUser, Strings.TrustedTitle, Strings.TrustedDesc, RowEnd.Value("$trustedNumbers")) },
-                    { SettingsRow(Icons.Outlined.Block, Strings.BlockedTitle, Strings.BlockedDesc, RowEnd.Value("$blockedNumbers")) },
+                    { SettingsRow(Icons.Outlined.VerifiedUser, Strings.TrustedTitle, Strings.TrustedDesc, RowEnd.Value("${trustedNumbers.size}"), onClick = { sheet = SettingsSheet.TRUSTED }) },
+                    { SettingsRow(Icons.Outlined.Block, Strings.BlockedTitle, Strings.BlockedDesc, RowEnd.Value("${blockedNumbers.size}"), onClick = { sheet = SettingsSheet.BLOCKED }) },
                 ))
             }
             item {
@@ -103,11 +114,11 @@ fun SettingsScreen(
                 Column {
                     SettingsGroup(Strings.SectionPermissions, rows = listOf(
                         { SettingsRow(Icons.Outlined.GppGood, Strings.PermCalls, Strings.PermCallsDesc,
-                            RowEnd.Permission(permissions.callScreening, platform::requestCallScreening)) },
+                            RowEnd.Permission(permissions.callScreening, platform::requestCallScreening, unavailable = preview)) },
                         { SettingsRow(Icons.Outlined.Sms, Strings.PermSms, Strings.PermSmsDesc,
-                            RowEnd.Permission(permissions.sms, platform::requestSmsAccess)) },
+                            RowEnd.Permission(permissions.sms, platform::requestSmsAccess, unavailable = preview)) },
                         { SettingsRow(Icons.Outlined.NotificationsActive, Strings.PermNotif, Strings.PermNotifDesc,
-                            RowEnd.Permission(permissions.notifications, platform::openNotificationAccess)) },
+                            RowEnd.Permission(permissions.notifications, platform::openNotificationAccess, unavailable = preview)) },
                     ))
                     if (platform.isPreview) Text(Strings.PreviewNote, style = PgType.Caption.copy(color = PgColors.Warn))
                 }
@@ -115,7 +126,7 @@ fun SettingsScreen(
             item {
                 SettingsGroup(Strings.SectionSystem, rows = listOf(
                     { SettingsRow(Icons.Outlined.Science, Strings.LoadDemo, Strings.LoadDemoDesc, RowEnd.Chevron, onClick = { DemoData.load() }) },
-                    { SettingsRow(Icons.Outlined.Info, Strings.About, Strings.AboutDesc, RowEnd.Chevron) },
+                    { SettingsRow(Icons.Outlined.Info, Strings.About, Strings.AboutDesc, RowEnd.Chevron, onClick = { sheet = SettingsSheet.ABOUT }) },
                 ))
             }
             item {
@@ -132,4 +143,20 @@ fun SettingsScreen(
             }
         }
     }
+
+    when (sheet) {
+        SettingsSheet.HELP -> InfoSheet(Strings.Help, { sheet = null }) { HelpContent() }
+        SettingsSheet.ABOUT -> InfoSheet(Strings.About, { sheet = null }) { AboutContent(platform.name) }
+        SettingsSheet.TRUSTED -> NumberListSheet(
+            Strings.TrustedTitle, trustedNumbers, "No trusted numbers yet. Tap Not spam on a log entry to add one.",
+            onRemove = Blocklist::untrustNumber, onDismiss = { sheet = null },
+        )
+        SettingsSheet.BLOCKED -> NumberListSheet(
+            Strings.BlockedTitle, blockedNumbers, "No blocked numbers yet. Tap Block sender on a log entry to add one.",
+            onRemove = Blocklist::unblockNumber, onDismiss = { sheet = null },
+        )
+        null -> {}
+    }
 }
+
+private enum class SettingsSheet { HELP, ABOUT, TRUSTED, BLOCKED }

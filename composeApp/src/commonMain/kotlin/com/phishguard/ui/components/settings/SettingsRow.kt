@@ -31,7 +31,7 @@ import com.phishguard.ui.theme.PgType
 sealed interface RowEnd {
     data class Switch(val checked: Boolean, val onChange: (Boolean) -> Unit, val color: Color = PgColors.Green) : RowEnd
     data class Value(val text: String) : RowEnd
-    data class Permission(val granted: Boolean, val onAllow: () -> Unit) : RowEnd
+    data class Permission(val granted: Boolean, val onAllow: () -> Unit, val unavailable: Boolean = false) : RowEnd
     data object Chevron : RowEnd
 }
 
@@ -68,7 +68,9 @@ fun SettingsRow(
                 Text(end.text, style = PgType.Label)
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = PgColors.TextMuted)
             }
-            is RowEnd.Permission -> if (end.granted) {
+            is RowEnd.Permission -> if (end.unavailable) {
+                Text(Strings.PhoneOnly, style = PgType.Label.copy(color = PgColors.Warn))
+            } else if (end.granted) {
                 Icon(Icons.Outlined.CheckCircle, Strings.Allowed, tint = PgColors.Green)
             } else {
                 FilledTonalButton(

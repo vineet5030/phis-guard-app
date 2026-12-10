@@ -76,11 +76,12 @@ fun PhishGuardApp(
                                 tab = Tab.LOGS
                             },
                             animate = animate,
+                            preview = platform.isPreview,
                         )
                         Tab.LOGS -> LogsScreen(events, logFilter, { logFilter = it }, { openEvent = it }, pad)
                         Tab.SHIELD -> ShieldScreen(settings, events, blocked.size, trusted.size, platform, pad)
                         Tab.SETTINGS -> SettingsScreen(
-                            settings, permissions, platform, blocked.size, trusted.size, fullyProtected, pad,
+                            settings, permissions, platform, blocked, trusted, fullyProtected, pad,
                         )
                     }
                 }

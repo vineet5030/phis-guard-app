@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.phishguard.core.Channel
 import com.phishguard.core.RiskTier
 import com.phishguard.core.Verdict
+import com.phishguard.ui.model.RiskWording
 import com.phishguard.ui.theme.PgColors
 import com.phishguard.ui.theme.tierColor
 
@@ -20,7 +21,7 @@ data class LogStyle(val icon: ImageVector, val color: Color, val badge: String)
 fun logStyle(channel: Channel, verdict: Verdict): LogStyle {
     val tier = verdict.tier
     val color = when {
-        tier == RiskTier.ALLOW -> PgColors.Green
+        tier == RiskTier.ALLOW -> if (RiskWording.isLowRisk(verdict)) PgColors.Teal else PgColors.Green
         channel == Channel.CALL -> PgColors.Red
         channel == Channel.SMS -> PgColors.Cyan
         channel == Channel.LINK -> PgColors.Orange
@@ -35,7 +36,7 @@ fun logStyle(channel: Channel, verdict: Verdict): LogStyle {
     }
 
     val badge = when (tier) {
-        RiskTier.ALLOW -> "SAFE"
+        RiskTier.ALLOW -> if (RiskWording.isLowRisk(verdict)) "LOW RISK" else "SAFE"
         RiskTier.WARN -> "SUSPICIOUS · WARNED"
         RiskTier.BLOCK -> when (channel) {
             Channel.CALL -> "BLOCKED · AI SCREENED"

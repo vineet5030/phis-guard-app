@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,29 +15,31 @@ import com.phishguard.core.Verdict
 import com.phishguard.ui.components.common.GlowIcon
 import com.phishguard.ui.components.common.NeonPill
 import com.phishguard.ui.components.logs.logStyle
+import com.phishguard.ui.model.RiskWording
 import com.phishguard.ui.strings.Strings
 import com.phishguard.ui.theme.PgType
-import com.phishguard.ui.theme.tierColor
+import com.phishguard.ui.theme.verdictColor
 
 /** The full result of a check: verdict, score bar, time taken and the reasons. */
 @Composable
 fun VerdictPanel(verdict: Verdict, modifier: Modifier = Modifier) {
-    val c = tierColor(verdict.tier)
+    val c = verdictColor(verdict)
     val style = logStyle(verdict.channel, verdict)
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             GlowIcon(style.icon, c, size = 46.dp, circle = true)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(verdict.tier.label, style = PgType.Title.copy(color = c))
+                Text(RiskWording.title(verdict), style = PgType.Title.copy(color = c))
                 Text("${Strings.DecidedIn} ${formatMicros(verdict.elapsedMicros)}", style = PgType.Caption)
             }
             NeonPill(style.badge, c)
         }
         Spacer(Modifier.height(14.dp))
-        ScoreMeter(verdict.score, verdict.tier)
+        ScoreMeter(verdict.score, verdict.tier, color = c)
+        Text(RiskWording.legend(), style = PgType.Caption, modifier = Modifier.padding(top = 6.dp))
         Spacer(Modifier.height(14.dp))
-        Text(Strings.WhyTitle, style = PgType.Subtitle)
+        Text(RiskWording.reasonsHeader(verdict), style = PgType.Subtitle)
         Spacer(Modifier.height(6.dp))
         ReasonList(verdict.reasons, c)
     }
