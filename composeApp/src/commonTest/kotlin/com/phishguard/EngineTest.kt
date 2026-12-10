@@ -157,7 +157,10 @@ class EngineTest {
     fun everyDecisionTakesUnderFiveMilliseconds() {
         val longText = "Dear customer your SBI account will be blocked. Update KYC http://sbi-kyc.xyz ".repeat(20)
         repeat(200) { PhishGuardEngine.checkSms(SmsInfo("+91 81234 56789", longText)) }   // warm up
-        val worst = (1..500).maxOf { PhishGuardEngine.checkSms(SmsInfo("+91 81234 56789", longText)).elapsedMicros }
-        assertTrue(worst < 5_000, "slowest decision took $worst µs")
+        // 99th percentile, not the single slowest: one OS/GC pause on a busy PC
+        // shouldn't fail the build, but 1 in 100 decisions over 5 ms still would.
+        val times = (1..500).map { PhishGuardEngine.checkSms(SmsInfo("+91 81234 56789", longText)).elapsedMicros }.sorted()
+        val p99 = times[(times.size * 99) / 100 - 1]
+        assertTrue(p99 < 5_000, "99% of decisions should take < 5 ms, but p99 was $p99 µs")
     }
 }

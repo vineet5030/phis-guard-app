@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import com.phishguard.ui.theme.PgColors
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -45,6 +46,11 @@ fun RadarSweep(color: Color, modifier: Modifier = Modifier, animate: Boolean = t
                 radius = r, center = c,
             )
         }
+        // dark centre so the title on top stays readable while the sweep passes
+        drawCircle(
+            Brush.radialGradient(listOf(PgColors.Surface.copy(alpha = 0.75f), Color.Transparent), center = c, radius = r * 0.75f),
+            radius = r * 0.75f, center = c,
+        )
         val rad = a * PI / 180.0
         drawLine(color.copy(alpha = 0.35f), c, Offset(c.x + r * cos(rad).toFloat(), c.y + r * sin(rad).toFloat()), 2.5f)
     }

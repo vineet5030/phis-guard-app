@@ -42,7 +42,7 @@ object Strings {
     const val Today = "TODAY"
     const val ThreatsThisSession = "Threats Blocked"
     const val Warned = "Warned"
-    const val EngineLive = "Engine Live"
+    const val EngineLive = "On-device engine"
     const val EmptyLogs = "Nothing here yet. Scan something on the Shield tab, or load demo data in Settings."
     const val NoMatch = "No results match your search."
 
@@ -114,7 +114,7 @@ object Strings {
     const val ClearActivity = "Clear Activity Log"
     const val PhoneOnly = "Android only"
     const val Preview = "Preview"
-    const val PreviewPlan = "Windows preview · protection simulated"
+    const val PreviewPlan = "Protection simulated · demo data"
     const val PreviewStatus = "Preview · simulated"
     const val HeroPreview = "PREVIEW MODE"
     const val HeroShieldSimulated = "AI Shield: SIMULATED (demo data)"

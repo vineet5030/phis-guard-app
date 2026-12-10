@@ -32,6 +32,9 @@ object RiskWording {
         else -> "What we checked"
     }
 
-    /** "Safe < 50% · Suspicious 50–84% · Blocked ≥ 85%" */
-    fun legend(): String = "Safe < $warnPct%  ·  Suspicious $warnPct–${blockPct - 1}%  ·  Blocked ≥ $blockPct%"
+    val lowPct get() = (LOW_RISK_FROM * 100).roundToInt()
+
+    /** "Safe < 25% · Low risk 25–49% · Suspicious 50–84% · Blocked ≥ 85%" */
+    fun legend(): String =
+        "Safe < $lowPct%  ·  Low risk $lowPct–${warnPct - 1}%  ·  Suspicious $warnPct–${blockPct - 1}%  ·  Blocked ≥ $blockPct%"
 }

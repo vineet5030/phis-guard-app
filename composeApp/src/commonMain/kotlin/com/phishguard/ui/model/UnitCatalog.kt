@@ -32,7 +32,9 @@ object UnitCatalog {
     private fun live(on: Boolean) = if (on) "Live" else "Off"
 
     /** The 4 big cards on Home. */
-    fun homeUnits(settings: Settings, events: List<ThreatEvent>): List<ProtectionUnit> = listOf(
+    fun homeUnits(settings: Settings, events: List<ThreatEvent>, preview: Boolean = false): List<ProtectionUnit> {
+        fun shown(on: Boolean) = if (preview && on) "Simulated" else live(on)
+        return listOf(
         ProtectionUnit(
             number = 1,
             title = "CALL & ROBOCALL BLOCKER",
@@ -60,7 +62,7 @@ object UnitCatalog {
             enabled = settings.smsProtection,
             stats = listOf(
                 "Spam Blocked" to "${events.stopped(Channel.SMS)}",
-                "Fraud Detection" to live(settings.smsProtection),
+                "Fraud Detection" to shown(settings.smsProtection),
                 "OTP Guard" to onOff(settings.otpGuard),
             ),
             historyLabel = "View Filtered Messages",
@@ -76,8 +78,8 @@ object UnitCatalog {
             enabled = settings.linkProtection,
             stats = listOf(
                 "Threats Blocked" to "${events.stopped(Channel.LINK)}",
-                "Safe Browsing" to if (settings.linkProtection) "Active" else "Off",
-                "Anti-Scam" to live(settings.linkProtection),
+                "Safe Browsing" to if (!settings.linkProtection) "Off" else if (preview) "Simulated" else "Active",
+                "Anti-Scam" to shown(settings.linkProtection),
             ),
             historyLabel = "View Web Protection Logs",
         ),
@@ -93,11 +95,12 @@ object UnitCatalog {
             stats = listOf(
                 "Spam Filtered" to "${events.stopped(Channel.EMAIL)}",
                 "Checked" to "${events.checked(Channel.EMAIL)}",
-                "Live Screening" to if (settings.emailProtection) "Active" else "Off",
+                "Live Screening" to if (!settings.emailProtection) "Off" else if (preview) "Simulated" else "Active",
             ),
             historyLabel = "View Email Logs",
         ),
     )
+    }
 
     /** The 9 small tiles on the Shield screen. */
     fun shieldUnits(

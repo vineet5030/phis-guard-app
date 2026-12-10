@@ -41,7 +41,7 @@ fun HomeScreen(
     animate: Boolean = true,
     preview: Boolean = false,
 ) {
-    val units = UnitCatalog.homeUnits(settings, events)
+    val units = UnitCatalog.homeUnits(settings, events, preview)
     val blocked = events.count { it.verdict.tier != RiskTier.ALLOW }
     val coverage = units.count { it.enabled } * 100 / units.size
     val toggles: List<(Boolean) -> Unit> = listOf(
