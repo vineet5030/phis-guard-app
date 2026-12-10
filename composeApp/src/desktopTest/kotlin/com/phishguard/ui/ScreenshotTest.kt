@@ -129,7 +129,10 @@ class ScreenshotTest {
         }
     }
 
-    /** The brand intro, caught mid-animation (light band over the name): intro.png. */
+    /**
+     * The brand intro: intro.png. (The light band runs on real time, not the test clock,
+     * so this frame shows the shield and name; the band is checked by eye on the phone.)
+     */
     @Test
     fun renderIntro() {
         val density = 2.625f

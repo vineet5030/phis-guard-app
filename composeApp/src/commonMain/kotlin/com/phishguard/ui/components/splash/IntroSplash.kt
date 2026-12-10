@@ -23,6 +23,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -51,7 +55,8 @@ import kotlinx.coroutines.delay
 @Composable
 fun IntroSplash(onFinished: () -> Unit) {
     val logo = remember { Animatable(0f) }      // shield scale + glow
-    val sweep = remember { Animatable(-0.4f) }  // light band position across the word (0..1)
+    val sweep = remember { Animatable(0f) }     // light band across "PHISHGUARD" (0 = before, 1 = past the end)
+    val sweepAi = remember { Animatable(0f) }   // then across "AI"
     val tagline = remember { Animatable(0f) }
     val fadeOut = remember { Animatable(1f) }
 
@@ -59,7 +64,11 @@ fun IntroSplash(onFinished: () -> Unit) {
         coroutineScope {
             listOf(
                 async { logo.animateTo(1f, tween(650, easing = FastOutSlowInEasing)) },
-                async { delay(350); sweep.animateTo(1.4f, tween(900, easing = LinearEasing)) },
+                async {
+                    delay(300)
+                    sweep.animateTo(1f, tween(700, easing = LinearEasing))
+                    sweepAi.animateTo(1f, tween(250, easing = LinearEasing))
+                },
                 async { delay(800); tagline.animateTo(1f, tween(450)) },
             ).awaitAll()
         }
@@ -94,9 +103,9 @@ fun IntroSplash(onFinished: () -> Unit) {
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SweepText(Strings.AppName.uppercase(), sweep.value, PgColors.TextPrimary)
+                SweepText(Strings.AppName.uppercase(), sweep.value, Silver)
                 Text("  ", fontSize = 34.sp)
-                SweepText(Strings.AppNameAccent, sweep.value, PgColors.Green, shiftPx = 760f)   // lights up right after the name
+                SweepText(Strings.AppNameAccent, sweepAi.value, PgColors.Green)
             }
             Spacer(Modifier.height(10.dp))
             Text(
@@ -108,21 +117,30 @@ fun IntroSplash(onFinished: () -> Unit) {
     }
 }
 
-/** Big letters with a white band of light passing over them (position 0..1 across the word). */
+/** Brushed-silver letters, so the white light band clearly stands out as it passes. */
+private val Silver = Color(0xFF9FB3C4)
+
+/**
+ * Big letters with a white band of light passing over them. [position] goes 0 → 1:
+ * the band starts just left of the word and ends just right of it, whatever the
+ * screen density (the band width is in dp, the word width is measured).
+ */
 @Composable
-private fun SweepText(text: String, position: Float, base: Color, shiftPx: Float = 0f) {
-    val width = 900f   // roughly the word's width in px; the band moves from left to right of it
-    val x = position * width - shiftPx
+private fun SweepText(text: String, position: Float, base: Color) {
+    val band = with(LocalDensity.current) { 48.dp.toPx() }
+    var width by remember { mutableStateOf(0f) }
+    val x = -band + position * (width + 2 * band)
     Text(
         text,
+        onTextLayout = { width = it.size.width.toFloat() },
         style = TextStyle(
             fontSize = 34.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = 4.sp,
             brush = Brush.linearGradient(
                 colors = listOf(base, base, Color.White, base, base),
-                start = Offset(x - 220f, 0f),
-                end = Offset(x + 220f, 60f),
+                start = Offset(x - band, 0f),
+                end = Offset(x + band, band * 0.6f),
             ),
         ),
     )
