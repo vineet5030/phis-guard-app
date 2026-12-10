@@ -55,10 +55,14 @@ fun HomeUnitCard(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(unit.toggleLabel, style = PgType.Subtitle, modifier = Modifier.weight(1f))
-                Text(
-                    if (unit.enabled) Strings.ActiveOn else Strings.Off,
-                    style = PgType.Label.copy(color = if (unit.enabled) PgColors.TextSecondary else PgColors.Warn),
-                )
+                // The switch is the setting; the word next to it says whether it really runs.
+                val (word, ok) = when {
+                    !unit.enabled -> Strings.Off to false
+                    unit.status == "Simulated" -> "ON · SIMULATED" to false
+                    unit.status == "Needs access" -> "ON · NEEDS ACCESS" to false
+                    else -> Strings.ActiveOn to true
+                }
+                Text(word, style = PgType.Label.copy(color = if (ok) PgColors.TextSecondary else PgColors.Warn))
                 Spacer(Modifier.width(10.dp))
                 NeonSwitch(unit.enabled, onToggle, c)
             }

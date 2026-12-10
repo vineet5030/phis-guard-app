@@ -66,7 +66,7 @@ object UnitCatalog {
             subtitle = "Caller ID checks, Auto-Drop & your block list",
             icon = Icons.AutoMirrored.Outlined.PhoneCallback,
             color = PgColors.Green,
-            status = "",
+            status = liveWord(settings.callProtection, perms.callScreening, preview),
             toggleLabel = "Auto-Block Spam Calls",
             enabled = settings.callProtection,
             stats = listOf(
@@ -82,7 +82,7 @@ object UnitCatalog {
             subtitle = "AI Text Screening, Smishing & Spam Detection",
             icon = Icons.Outlined.Sms,
             color = PgColors.Cyan,
-            status = "",
+            status = liveWord(settings.smsProtection, perms.sms, preview),
             toggleLabel = "Filter Spam Texts & Fraud",
             enabled = settings.smsProtection,
             stats = listOf(
@@ -98,7 +98,7 @@ object UnitCatalog {
             subtitle = "On-device link checks: look-alikes, short links, http",
             icon = Icons.Outlined.Link,
             color = PgColors.Orange,
-            status = "",
+            status = liveWord(settings.linkProtection, linkAccess, preview),
             toggleLabel = "Scan Web Links & URLs",
             enabled = settings.linkProtection,
             stats = listOf(
@@ -114,7 +114,7 @@ object UnitCatalog {
             subtitle = "Inbox Phishing Protection & Sender Verification",
             icon = Icons.Outlined.MarkEmailUnread,
             color = PgColors.Purple,
-            status = "",
+            status = liveWord(settings.emailProtection, perms.notifications, preview),
             toggleLabel = "Email Protection & Filters",
             enabled = settings.emailProtection,
             stats = listOf(

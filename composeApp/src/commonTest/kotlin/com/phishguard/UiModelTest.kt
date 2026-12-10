@@ -27,6 +27,7 @@ class UiModelTest {
         assertTrue(tiles.none { it.status in liveWords }, tiles.map { it.status }.toString())
         val home = UnitCatalog.homeUnits(Settings(), emptyList(), preview = true, perms = all)
         assertTrue(home.flatMap { it.stats }.none { it.second in liveWords })
+        assertTrue(home.all { it.status == "Simulated" }, home.map { it.status }.toString())
     }
 
     @Test fun missingPermissionShowsNeedsAccess() {
