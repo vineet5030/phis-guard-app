@@ -57,6 +57,7 @@ fun EventDetailSheet(
             Text(event.preview, style = PgType.Body)
             Spacer(Modifier.height(16.dp))
             VerdictPanel(event.verdict)
+            LinkDetails(event.preview, Modifier.padding(top = 16.dp))
             Spacer(Modifier.height(16.dp))
             val answers by VerdictFeedback.answers.collectAsState()
             WrongVerdictRow(

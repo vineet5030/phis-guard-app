@@ -29,7 +29,9 @@ import com.phishguard.ui.components.shield.DefenseSummaryCard
 import com.phishguard.ui.components.shield.QuickScanCard
 import com.phishguard.ui.components.shield.UnitTile
 import com.phishguard.ui.components.topbar.AppTopBar
+import com.phishguard.ui.components.verdict.LinkDetails
 import com.phishguard.ui.components.verdict.VerdictPanel
+import androidx.compose.foundation.layout.padding
 import com.phishguard.ui.model.ThreatCounts
 import com.phishguard.ui.model.UnitCatalog
 import com.phishguard.ui.strings.Strings
@@ -85,7 +87,7 @@ fun ShieldScreen(
                 QuickScanCard(input, { input = it; result = null }, samples, ::scan)
             }
             result?.let { v ->
-                item(span = { GridItemSpan(3) }) { GlassCard { VerdictPanel(v) } }
+                item(span = { GridItemSpan(3) }) { GlassCard { VerdictPanel(v); LinkDetails(input, Modifier.padding(top = 14.dp)) } }
             }
             item(span = { GridItemSpan(3) }) { SectionHeader(Strings.NineUnits) }
             items(units, key = { it.number }) { unit -> UnitTile(unit) }

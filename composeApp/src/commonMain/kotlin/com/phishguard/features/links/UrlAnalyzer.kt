@@ -35,6 +35,10 @@ object UrlAnalyzer {
             .distinct()
             .toList()
 
+    /** True for bit.ly, tinyurl.com and other link shorteners. */
+    fun isShortener(host: String): Boolean =
+        host in shorteners || BrandRegistry.registrableDomain(host) in shorteners
+
     /** "https://user@evil.xyz:8080/a?b" -> "evil.xyz". */
     fun hostOf(url: String): String {
         var s = url.trim().lowercase()
