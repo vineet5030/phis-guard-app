@@ -1,0 +1,83 @@
+package com.phishguard
+
+import android.Manifest
+import android.app.role.RoleManager
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.app.NotificationManagerCompat
+import com.phishguard.core.Alerts
+import com.phishguard.core.AndroidClock
+import com.phishguard.core.PermissionStatus
+import com.phishguard.core.PlatformActions
+import com.phishguard.core.hasPermission
+import com.phishguard.ui.PhishGuardApp
+
+/** Opens the shared UI and handles the phone permission prompts. */
+class MainActivity : ComponentActivity(), PlatformActions {
+
+    override val name = "Android"
+    override val isPreview = false
+
+    private var permissions by mutableStateOf(PermissionStatus(callScreening = false, sms = false, notifications = false))
+
+    private val roleRequest = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { refresh() }
+    private val permissionRequest = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { refresh() }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        Alerts.ensureChannel(this)
+        refresh()
+        setContent { PhishGuardApp(this, permissions) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refresh()   // the user may have changed permissions in system settings
+    }
+
+    private fun refresh() {
+        permissions = permissionStatus()
+    }
+
+    override fun permissionStatus(): PermissionStatus {
+        val roles = getSystemService(RoleManager::class.java)
+        return PermissionStatus(
+            callScreening = roles?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true,
+            sms = hasPermission(Manifest.permission.RECEIVE_SMS),
+            notifications = NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName),
+        )
+    }
+
+    override fun requestCallScreening() {
+        val roles = getSystemService(RoleManager::class.java) ?: return
+        if (roles.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) && !roles.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) {
+            roleRequest.launch(roles.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
+        }
+    }
+
+    override fun requestSmsAccess() {
+        val wanted = buildList {
+            add(Manifest.permission.RECEIVE_SMS)
+            add(Manifest.permission.READ_CONTACTS)
+            add(Manifest.permission.READ_PHONE_STATE)
+            if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        permissionRequest.launch(wanted.toTypedArray())
+    }
+
+    override fun openNotificationAccess() {
+        startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+    }
+
+    override fun timeLabel(): String = AndroidClock.label()
+}

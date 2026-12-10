@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Read incoming SMS to check them (warning only; blocking needs the default SMS app role) -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <!-- Know whether a caller / SMS sender is a saved contact -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- OTP guard: know whether you're on a call right now -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- Show scam warnings (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_launcher"
+        android:label="PhishGuard"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Calls: Android asks this service about every unknown incoming call before it rings -->
+        <service
+            android:name=".features.calls.PhishCallScreeningService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+
+        <!-- SMS: checked the moment they arrive -->
+        <receiver
+            android:name=".features.sms.SmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter android:priority="999">
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Email + chat links: read new-mail / chat notifications (sender, subject, links) -->
+        <service
+            android:name=".features.email.MailNotificationListener"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
