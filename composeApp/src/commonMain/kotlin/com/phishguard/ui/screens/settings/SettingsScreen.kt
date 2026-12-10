@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.MarkEmailUnread
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Password
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material.icons.outlined.VerifiedUser
@@ -54,6 +55,7 @@ import com.phishguard.ui.components.settings.RowEnd
 import com.phishguard.ui.components.settings.SettingsGroup
 import com.phishguard.ui.components.settings.SettingsRow
 import com.phishguard.ui.components.topbar.AppTopBar
+import com.phishguard.ui.model.Notify
 import com.phishguard.ui.strings.Strings
 import com.phishguard.ui.theme.Dimens
 import com.phishguard.ui.theme.PgColors
@@ -69,7 +71,7 @@ fun SettingsScreen(
     trustedNumbers: Set<String>,
     fullyProtected: Boolean,
     contentPadding: PaddingValues,
-    showMessage: (String) -> Unit,
+    notify: Notify,
     modifier: Modifier = Modifier,
 ) {
     fun set(change: (Settings) -> Settings) = ProtectionSettings.update(change)
@@ -128,7 +130,13 @@ fun SettingsScreen(
             }
             item {
                 SettingsGroup(Strings.SectionSystem, rows = listOf(
-                    { SettingsRow(Icons.Outlined.Science, Strings.LoadDemo, Strings.LoadDemoDesc, RowEnd.Chevron, onClick = { DemoData.load(); showMessage("${Strings.DemoLoaded} (${ThreatLog.events.value.size} items)") }) },
+                    { SettingsRow(Icons.Outlined.Science, Strings.LoadDemo, Strings.LoadDemoDesc, RowEnd.Chevron, onClick = {
+                        when (val r = DemoData.load()) {
+                            is DemoData.LoadResult.Loaded -> notify("${Strings.DemoLoaded}: ${r.count} sample entries added", null)
+                            is DemoData.LoadResult.AlreadyLoaded -> notify("${Strings.DemoAlready} (${r.count} entries), nothing added", null)
+                        }
+                    }) },
+                    { SettingsRow(Icons.Outlined.RestartAlt, Strings.ResetDemo, Strings.ResetDemoDesc, RowEnd.Chevron, onClick = { sheet = SettingsSheet.RESET_DEMO }) },
                     { SettingsRow(Icons.Outlined.Info, Strings.About, Strings.AboutDesc, RowEnd.Chevron, onClick = { sheet = SettingsSheet.ABOUT }) },
                 ))
             }
@@ -152,11 +160,11 @@ fun SettingsScreen(
         SettingsSheet.ABOUT -> InfoSheet(Strings.About, { sheet = null }) { AboutContent(platform.name) }
         SettingsSheet.TRUSTED -> NumberListSheet(
             Strings.TrustedTitle, trustedNumbers, "No trusted numbers yet. Tap Not spam on a log entry to add one.",
-            onRemove = { Blocklist.untrustNumber(it); showMessage("$it removed from Trusted Whitelist") }, onDismiss = { sheet = null },
+            onRemove = { n -> Blocklist.untrustNumber(n); notify("$n removed from Trusted Whitelist") { Blocklist.trustNumber(n) } }, onDismiss = { sheet = null },
         )
         SettingsSheet.BLOCKED -> NumberListSheet(
             Strings.BlockedTitle, blockedNumbers, "No blocked numbers yet. Tap Block sender on a log entry to add one.",
-            onRemove = { Blocklist.unblockNumber(it); showMessage("$it unblocked") }, onDismiss = { sheet = null },
+            onRemove = { n -> Blocklist.unblockNumber(n); notify("$n unblocked") { Blocklist.blockNumber(n) } }, onDismiss = { sheet = null },
         )
         SettingsSheet.CLEAR -> AlertDialog(
             onDismissRequest = { sheet = null },
@@ -164,9 +172,22 @@ fun SettingsScreen(
             title = { Text(Strings.ClearConfirmTitle, style = PgType.Title) },
             text = { Text(Strings.ClearConfirmBody, style = PgType.Body) },
             confirmButton = {
-                TextButton(onClick = { ThreatLog.clear(); sheet = null; showMessage(Strings.ActivityCleared) }) {
+                TextButton(onClick = { ThreatLog.clear(); sheet = null; notify(Strings.ActivityCleared, null) }) {
                     Text(Strings.Clear, color = PgColors.Danger)
                 }
+            },
+            dismissButton = { TextButton(onClick = { sheet = null }) { Text(Strings.Cancel, color = PgColors.TextPrimary) } },
+        )
+        SettingsSheet.RESET_DEMO -> AlertDialog(
+            onDismissRequest = { sheet = null },
+            containerColor = PgColors.Surface,
+            title = { Text(Strings.ResetConfirmTitle, style = PgType.Title) },
+            text = { Text(Strings.ResetConfirmBody, style = PgType.Body) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val n = DemoData.reset(); sheet = null
+                    notify(if (n > 0) "${Strings.DemoReset} ($n)" else "No demo entries to remove", null)
+                }) { Text(Strings.Remove, color = PgColors.Danger) }
             },
             dismissButton = { TextButton(onClick = { sheet = null }) { Text(Strings.Cancel, color = PgColors.TextPrimary) } },
         )
@@ -174,4 +195,4 @@ fun SettingsScreen(
     }
 }
 
-private enum class SettingsSheet { HELP, ABOUT, TRUSTED, BLOCKED, CLEAR }
+private enum class SettingsSheet { HELP, ABOUT, TRUSTED, BLOCKED, CLEAR, RESET_DEMO }

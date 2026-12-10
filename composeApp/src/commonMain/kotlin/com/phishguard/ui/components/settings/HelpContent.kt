@@ -11,7 +11,8 @@ fun HelpContent() {
     InfoParagraph("Same lines for every type", "Calls, SMS, emails and links all use these same score lines. What differs is the evidence each type looks at (caller ID and country codes for calls, scam phrases and links for SMS, sender checks for email).")
     InfoParagraph("The numbers on each screen", "Checked = everything looked at. Threats caught = blocked + warned. Auto-blocked % (Shield) = blocked ÷ threats caught.")
     InfoParagraph("Low risk · allowed", "Some warning signs were found but not enough to warn you. The item is let through and you can still block it from Logs.")
-    InfoParagraph("Block or trust a sender", "Open any entry in Logs and tap Block sender or Not spam. Manage both lists here under Blocking Preferences.")
+    InfoParagraph("Block or trust a sender", "Open a call or SMS entry in Logs and tap Block sender or Not spam (you can Undo right after). Manage both lists under Blocking Preferences. Email and link entries don't have these buttons: mark spam emails in your mail app instead.")
+    InfoParagraph("Demo data", "Load Demo Data adds 12 sample entries once (pressing it again tells you they're already there). Reset Demo Data removes only those samples.")
     InfoParagraph("Check something yourself", "Shield tab → Quick Scan: paste an SMS, a link or a phone number.")
     InfoParagraph("Permissions", "Call screening, SMS and notification access are needed on an Android phone for live protection. They do nothing in the Windows preview.")
 }

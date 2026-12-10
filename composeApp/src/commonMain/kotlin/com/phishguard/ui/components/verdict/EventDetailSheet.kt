@@ -67,6 +67,9 @@ fun EventDetailSheet(
                     OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text(Strings.Close, color = PgColors.TextPrimary) }
                 }
             }
+            if (!canActOnSender) {
+                Text(Strings.SenderActionsNote, style = PgType.Caption, modifier = Modifier.padding(top = 10.dp))
+            }
             Spacer(Modifier.height(16.dp))
         }
     }

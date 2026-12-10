@@ -20,6 +20,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.phishguard.ui.model.LocalPreviewMode
 import com.phishguard.ui.strings.Strings
 import com.phishguard.ui.theme.Dimens
 import com.phishguard.ui.theme.PgColors
@@ -61,5 +62,6 @@ fun AppTopBar(
             actions()
         }
         HorizontalDivider(color = PgColors.Divider)
+        if (LocalPreviewMode.current) PreviewBanner()
     }
 }

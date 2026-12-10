@@ -7,6 +7,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.CompositionLocalProvider
+import com.phishguard.ui.model.LocalPreviewMode
+import com.phishguard.ui.model.Notify
+import com.phishguard.ui.strings.Strings
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
@@ -59,7 +65,13 @@ fun PhishGuardApp(
         var openEvent by remember { mutableStateOf<ThreatEvent?>(null) }
         val snackbar = remember { SnackbarHostState() }
         val scope = rememberCoroutineScope()
-        val showMessage: (String) -> Unit = { msg -> scope.launch { snackbar.showSnackbar(msg) } }
+        val notify: Notify = { msg, undo ->
+            scope.launch {
+                snackbar.currentSnackbarData?.dismiss()
+                val r = snackbar.showSnackbar(msg, actionLabel = if (undo != null) Strings.Undo else null, duration = SnackbarDuration.Short)
+                if (r == SnackbarResult.ActionPerformed) undo?.invoke()
+            }
+        }
 
         val fullyProtected = permissions.callScreening && permissions.sms &&
             settings.callProtection && settings.smsProtection
@@ -67,6 +79,7 @@ fun PhishGuardApp(
         // Android back gesture: from any other tab, go back to Home first.
         SystemBack(enabled = tab != Tab.HOME) { tab = Tab.HOME }
 
+        CompositionLocalProvider(LocalPreviewMode provides platform.isPreview) {
         ScreenBackground {
             Scaffold(
                 containerColor = Color.Transparent,
@@ -89,11 +102,13 @@ fun PhishGuardApp(
                         Tab.LOGS -> LogsScreen(events, logFilter, { logFilter = it }, { openEvent = it }, pad)
                         Tab.SHIELD -> ShieldScreen(settings, events, blocked.size, trusted.size, platform, pad)
                         Tab.SETTINGS -> SettingsScreen(
-                            settings, permissions, platform, blocked, trusted, fullyProtected, pad, showMessage,
+                            settings, permissions, platform, blocked, trusted, fullyProtected, pad, notify,
                         )
                     }
                 }
             }
+        }
+
         }
 
         openEvent?.let { event ->
@@ -101,14 +116,22 @@ fun PhishGuardApp(
                 event = event,
                 onDismiss = { openEvent = null },
                 onBlock = {
+                    val wasTrusted = Blocklist.isTrustedNumber(event.source)
                     Blocklist.blockNumber(event.source)
                     openEvent = null
-                    showMessage("${event.source} added to Blocked Numbers")
+                    notify("${event.source} blocked (calls & SMS)") {
+                        Blocklist.unblockNumber(event.source)
+                        if (wasTrusted) Blocklist.trustNumber(event.source)
+                    }
                 },
                 onNotSpam = {
+                    val wasBlocked = Blocklist.isBlockedNumber(event.source)
                     Blocklist.trustNumber(event.source)
                     openEvent = null
-                    showMessage("${event.source} added to Trusted Whitelist")
+                    notify("${event.source} marked as not spam (calls & SMS)") {
+                        Blocklist.untrustNumber(event.source)
+                        if (wasBlocked) Blocklist.blockNumber(event.source)
+                    }
                 },
             )
         }

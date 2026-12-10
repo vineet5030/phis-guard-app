@@ -15,8 +15,40 @@ import com.phishguard.features.threatlog.ThreatLog
  */
 object DemoData {
 
-    fun load() {
-        ThreatLog.clear()
+    /** What [load] did, so the UI can say so. */
+    sealed interface LoadResult {
+        data class Loaded(val count: Int) : LoadResult
+        data class AlreadyLoaded(val count: Int) : LoadResult
+    }
+
+    /** Ids of the demo entries currently in the log (so they can be removed without touching anything else). */
+    private val demoIds = mutableSetOf<Long>()
+
+    /** Demo entries still in the log. */
+    fun loadedCount(): Int = ThreatLog.events.value.count { it.id in demoIds }
+
+    /**
+     * Adds the sample entries. Skips if they're already there, so pressing it twice
+     * doesn't duplicate them. Your own scans, blocked and trusted numbers are untouched.
+     */
+    fun load(): LoadResult {
+        val present = loadedCount()
+        if (present > 0) return LoadResult.AlreadyLoaded(present)
+        demoIds.clear()
+        addAll()
+        return LoadResult.Loaded(demoIds.size)
+    }
+
+    /** Removes only the demo entries. Returns how many were removed. */
+    fun reset(): Int {
+        val ids = demoIds.toSet()
+        val removed = ThreatLog.events.value.count { it.id in ids }
+        ids.forEach { ThreatLog.remove(it) }
+        demoIds.clear()
+        return removed
+    }
+
+    private fun addAll() {
 
         sms("VM-HDFCBK", "Rs 2,500 debited from a/c XX1234 on 09-Dec. Not you? Call 1800-202-6161.", "09:02")
         call(CallInfo("+91 98110 22334", isContact = true, verification = CallerVerification.PASSED), "09:15")
@@ -64,16 +96,16 @@ object DemoData {
 
     private fun sms(sender: String, body: String, time: String) {
         val v = PhishGuardEngine.checkSms(SmsInfo(sender = sender, body = body))
-        ThreatLog.record(Channel.SMS, sender, body, v, time)
+        demoIds += ThreatLog.record(Channel.SMS, sender, body, v, time).id
     }
 
     private fun call(info: CallInfo, time: String) {
         val v = PhishGuardEngine.checkCall(info)
-        ThreatLog.record(Channel.CALL, info.number, "Incoming call", v, time)
+        demoIds += ThreatLog.record(Channel.CALL, info.number, "Incoming call", v, time).id
     }
 
     private fun email(info: EmailInfo, time: String) {
         val v = PhishGuardEngine.checkEmail(info)
-        ThreatLog.record(Channel.EMAIL, "${info.fromName} <${info.fromAddress}>", info.subject, v, time)
+        demoIds += ThreatLog.record(Channel.EMAIL, "${info.fromName} <${info.fromAddress}>", info.subject, v, time).id
     }
 }
