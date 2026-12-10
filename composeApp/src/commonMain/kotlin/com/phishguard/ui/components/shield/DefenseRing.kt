@@ -25,8 +25,8 @@ import com.phishguard.ui.theme.PgType
 
 /** The glowing cyan→green ring with "ACTIVE / 99.4% / Block Rate" inside. */
 @Composable
-fun DefenseRing(percent: Double, modifier: Modifier = Modifier, diameter: Dp = 180.dp, preview: Boolean = false) {
-    val progress by animateFloatAsState((percent / 100.0).toFloat().coerceIn(0f, 1f), tween(1200), label = "ring")
+fun DefenseRing(percent: Double?, modifier: Modifier = Modifier, diameter: Dp = 180.dp, preview: Boolean = false) {
+    val progress by animateFloatAsState(((percent ?: 0.0) / 100.0).toFloat().coerceIn(0f, 1f), tween(1200), label = "ring")
     Box(modifier.size(diameter), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = diameter.toPx() * 0.07f
@@ -46,8 +46,8 @@ fun DefenseRing(percent: Double, modifier: Modifier = Modifier, diameter: Dp = 1
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(if (preview) Strings.Simulation else Strings.Active, style = PgType.Label.copy(color = if (preview) PgColors.Warn else PgColors.Green))
-            Text("${(percent * 10).toInt() / 10.0}%", style = PgType.Display)
-            Text(Strings.BlockRate, style = PgType.Body)
+            Text(if (percent == null) "—" else "${(percent * 10).toInt() / 10.0}%", style = PgType.Display)
+            Text(if (percent == null) Strings.NoThreatsYet else Strings.BlockRate, style = PgType.Body)
         }
     }
 }

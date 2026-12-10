@@ -55,6 +55,7 @@ class ScreenshotTest {
     fun renderWindowsPreviewMode() {
         DemoData.load()
         render(WindowsPreview, Tab.HOME, "preview_home.png")
+        render(WindowsPreview, Tab.SHIELD, "preview_shield.png")
         render(WindowsPreview, Tab.SETTINGS, "preview_settings.png")
     }
 

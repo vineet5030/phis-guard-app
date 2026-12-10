@@ -56,6 +56,7 @@ object Strings {
     const val ShieldTitle = "SHIELD CENTER"
     const val TotalDefense = "TOTAL SPAM DEFENSE"
     const val BlockRate = "Auto-Blocked"
+    const val NoThreatsYet = "No threats yet"
     const val Active = "ACTIVE"
     const val Simulation = "SIMULATED"
     const val Blocked = "Blocked"
