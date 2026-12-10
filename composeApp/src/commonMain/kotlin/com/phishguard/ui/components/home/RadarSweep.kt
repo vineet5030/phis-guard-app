@@ -52,6 +52,6 @@ fun RadarSweep(color: Color, modifier: Modifier = Modifier, animate: Boolean = t
             radius = r * 0.75f, center = c,
         )
         val rad = a * PI / 180.0
-        drawLine(color.copy(alpha = 0.35f), c, Offset(c.x + r * cos(rad).toFloat(), c.y + r * sin(rad).toFloat()), 2.5f)
+        if (animate) drawLine(color.copy(alpha = 0.35f), c, Offset(c.x + r * cos(rad).toFloat(), c.y + r * sin(rad).toFloat()), 2.5f)
     }
 }
