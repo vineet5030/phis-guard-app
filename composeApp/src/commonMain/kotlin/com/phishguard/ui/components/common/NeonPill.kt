@@ -21,6 +21,7 @@ fun NeonPill(
     color: Color,
     modifier: Modifier = Modifier,
     filled: Boolean = false,
+    compact: Boolean = false,
 ) {
     val shape = RoundedCornerShape(Dimens.PillRadius)
     Text(
@@ -32,6 +33,6 @@ fun NeonPill(
             .clip(shape)
             .background(if (filled) color else color.copy(alpha = 0.12f))
             .border(1.dp, color.copy(alpha = 0.7f), shape)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(horizontal = if (compact) 7.dp else 10.dp, vertical = if (compact) 3.dp else 4.dp),
     )
 }

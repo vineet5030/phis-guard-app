@@ -35,7 +35,7 @@ fun RadarSweep(color: Color, modifier: Modifier = Modifier, animate: Boolean = t
         }
         drawLine(color.copy(alpha = 0.10f), Offset(c.x - r, c.y), Offset(c.x + r, c.y), 1f)
         drawLine(color.copy(alpha = 0.10f), Offset(c.x, c.y - r), Offset(c.x, c.y + r), 1f)
-        val a = if (animate) angle else 315f
+        val a = if (animate) angle else 35f
         rotate(a, c) {
             drawCircle(
                 Brush.sweepGradient(
@@ -46,6 +46,6 @@ fun RadarSweep(color: Color, modifier: Modifier = Modifier, animate: Boolean = t
             )
         }
         val rad = a * PI / 180.0
-        drawLine(color.copy(alpha = 0.8f), c, Offset(c.x + r * cos(rad).toFloat(), c.y + r * sin(rad).toFloat()), 2.5f)
+        drawLine(color.copy(alpha = 0.35f), c, Offset(c.x + r * cos(rad).toFloat(), c.y + r * sin(rad).toFloat()), 2.5f)
     }
 }

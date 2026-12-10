@@ -48,7 +48,7 @@ fun UnitTile(unit: ProtectionUnit, modifier: Modifier = Modifier, onClick: (() -
                 modifier = Modifier.padding(top = 2.dp),
             )
             Spacer(Modifier.height(8.dp))
-            NeonPill(unit.status, unit.color)
+            NeonPill(unit.status, unit.color, compact = true)
         }
     }
 }
