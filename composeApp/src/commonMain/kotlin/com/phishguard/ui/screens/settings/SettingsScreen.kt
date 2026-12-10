@@ -21,6 +21,13 @@ import androidx.compose.material.icons.outlined.MarkEmailUnread
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Password
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.MonitorHeart
+import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.material.icons.outlined.FactCheck
+import com.phishguard.features.feedback.VerdictFeedback
+import com.phishguard.ui.components.settings.PrivacyContent
+import com.phishguard.ui.components.settings.StatusContent
+import com.phishguard.ui.components.settings.TestCenterContent
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material.icons.outlined.VerifiedUser
@@ -129,6 +136,13 @@ fun SettingsScreen(
                 }
             }
             item {
+                SettingsGroup(Strings.SectionStatus, rows = listOf(
+                    { SettingsRow(Icons.Outlined.MonitorHeart, Strings.StatusTitle, Strings.StatusDesc, RowEnd.Chevron, onClick = { sheet = SettingsSheet.STATUS }) },
+                    { SettingsRow(Icons.Outlined.PrivacyTip, Strings.PrivacyTitle, Strings.PrivacyDesc, RowEnd.Chevron, onClick = { sheet = SettingsSheet.PRIVACY }) },
+                    { SettingsRow(Icons.Outlined.FactCheck, Strings.TestCenterTitle, Strings.TestCenterDesc, RowEnd.Chevron, onClick = { sheet = SettingsSheet.TESTS }) },
+                ))
+            }
+            item {
                 SettingsGroup(Strings.SectionSystem, rows = listOf(
                     { SettingsRow(Icons.Outlined.Science, Strings.LoadDemo, Strings.LoadDemoDesc, RowEnd.Chevron, onClick = {
                         when (val r = DemoData.load()) {
@@ -191,8 +205,26 @@ fun SettingsScreen(
             },
             dismissButton = { TextButton(onClick = { sheet = null }) { Text(Strings.Cancel, color = PgColors.TextPrimary) } },
         )
+        SettingsSheet.STATUS -> InfoSheet(Strings.StatusTitle, { sheet = null }) { StatusContent(settings, permissions, preview) }
+        SettingsSheet.PRIVACY -> InfoSheet(Strings.PrivacyTitle, { sheet = null }) {
+            PrivacyContent(permissions, preview, onDeleteAll = { sheet = SettingsSheet.DELETE_ALL })
+        }
+        SettingsSheet.TESTS -> InfoSheet(Strings.TestCenterTitle, { sheet = null }) { TestCenterContent() }
+        SettingsSheet.DELETE_ALL -> AlertDialog(
+            onDismissRequest = { sheet = null },
+            containerColor = PgColors.Surface,
+            title = { Text("Delete all local data?", style = PgType.Title) },
+            text = { Text("Removes the activity log, blocked and trusted numbers and your Wrong-verdict answers. Settings switches stay as they are.", style = PgType.Body) },
+            confirmButton = {
+                TextButton(onClick = {
+                    ThreatLog.clear(); Blocklist.clearAll(); VerdictFeedback.clearAll(); DemoData.reset()
+                    sheet = null; notify("All local data deleted", null)
+                }) { Text("Delete", color = PgColors.Danger) }
+            },
+            dismissButton = { TextButton(onClick = { sheet = null }) { Text(Strings.Cancel, color = PgColors.TextPrimary) } },
+        )
         null -> {}
     }
 }
 
-private enum class SettingsSheet { HELP, ABOUT, TRUSTED, BLOCKED, CLEAR, RESET_DEMO }
+private enum class SettingsSheet { HELP, ABOUT, TRUSTED, BLOCKED, CLEAR, RESET_DEMO, STATUS, PRIVACY, TESTS, DELETE_ALL }

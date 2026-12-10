@@ -18,4 +18,5 @@ object VerdictFeedback {
 
     fun set(eventId: Long, verdict: UserVerdict) = _answers.update { it + (eventId to verdict) }
     fun clear(eventId: Long) = _answers.update { it - eventId }
+    fun clearAll() { _answers.value = emptyMap() }
 }
