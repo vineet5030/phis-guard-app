@@ -15,6 +15,7 @@ import com.phishguard.core.Verdict
 import com.phishguard.ui.components.common.GlowIcon
 import com.phishguard.ui.components.common.NeonPill
 import com.phishguard.ui.components.logs.logStyle
+import com.phishguard.ui.model.NextStep
 import com.phishguard.ui.model.RiskWording
 import com.phishguard.ui.strings.Strings
 import com.phishguard.ui.theme.PgType
@@ -42,6 +43,9 @@ fun VerdictPanel(verdict: Verdict, modifier: Modifier = Modifier) {
         Text(RiskWording.reasonsHeader(verdict), style = PgType.Subtitle)
         Spacer(Modifier.height(6.dp))
         ReasonList(verdict.reasons, c)
+        Spacer(Modifier.height(14.dp))
+        Text("What to do", style = PgType.Subtitle)
+        Text(NextStep.of(verdict), style = PgType.Body, modifier = Modifier.padding(top = 4.dp))
     }
 }
 
