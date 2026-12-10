@@ -31,6 +31,7 @@ class ScreenshotTest {
     private object WindowsPreview : PlatformActions by FakePhone {
         override val name = "Windows preview"
         override val isPreview = true
+        override val supportsQr = true   // like the real Windows preview, so the "Choose QR image" row is in the screenshot
         override fun permissionStatus() = PermissionStatus(callScreening = false, sms = false, notifications = false)
     }
 
