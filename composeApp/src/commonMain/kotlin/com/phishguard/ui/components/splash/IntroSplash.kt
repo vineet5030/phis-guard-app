@@ -23,17 +23,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -124,24 +125,36 @@ private val Silver = Color(0xFF9FB3C4)
  * Big letters with a white band of light passing over them. [position] goes 0 → 1:
  * the band starts just left of the word and ends just right of it, whatever the
  * screen density (the band width is in dp, the word width is measured).
+ *
+ * The letters are drawn in a plain colour and the band is a separate layer painted
+ * only onto the letter pixels (SrcAtop in an offscreen layer). A gradient text brush
+ * is not used, because Android's "High contrast text" setting drops text brushes and
+ * fills the letters black; a layer drawn after the text survives that setting.
  */
 @Composable
 private fun SweepText(text: String, position: Float, base: Color) {
     val band = with(LocalDensity.current) { 48.dp.toPx() }
-    var width by remember { mutableStateOf(0f) }
-    val x = -band + position * (width + 2 * band)
     Text(
         text,
-        onTextLayout = { width = it.size.width.toFloat() },
+        modifier = Modifier
+            .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+            .drawWithContent {
+                drawContent()
+                val x = -band + position * (size.width + 2 * band)
+                drawRect(
+                    brush = Brush.linearGradient(
+                        colors = listOf(Color.Transparent, Color.White, Color.Transparent),
+                        start = Offset(x - band, 0f),
+                        end = Offset(x + band, band * 0.6f),
+                    ),
+                    blendMode = BlendMode.SrcAtop,
+                )
+            },
         style = TextStyle(
+            color = base,
             fontSize = 34.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = 4.sp,
-            brush = Brush.linearGradient(
-                colors = listOf(base, base, Color.White, base, base),
-                start = Offset(x - band, 0f),
-                end = Offset(x + band, band * 0.6f),
-            ),
         ),
     )
 }
