@@ -10,6 +10,7 @@ import com.phishguard.core.AndroidClock
 import com.phishguard.core.Channel
 import com.phishguard.core.ContactLookup
 import com.phishguard.features.blocklist.Blocklist
+import com.phishguard.features.numbers.NumberLists
 import com.phishguard.features.settings.ProtectionSettings
 import com.phishguard.features.threatlog.ThreatLog
 
@@ -18,7 +19,7 @@ import com.phishguard.features.threatlog.ThreatLog
  * "Caller ID & spam" role; Settings → Permissions asks for it). Android gives us about
  * 5 seconds; the pipeline answers in well under 10 ms with no network.
  *
- * Order: block list → saved contacts → trusted list → risk score (see [CallPipeline]).
+ * Order: block list → saved contacts → trusted list → local spam list → risk score (see [CallPipeline]).
  * Fail-open: if anything goes wrong, the call is allowed.
  */
 class PhishCallScreeningService : CallScreeningService() {
@@ -56,12 +57,19 @@ class PhishCallScreeningService : CallScreeningService() {
             val isContact: (String) -> Boolean = { n ->
                 if (ContactsCache.isLoaded) ContactsCache.contains(n) else ContactLookup.isContact(this, n)
             }
+            // Normally loaded seconds after start-up. If Android started the app just for this call,
+            // wait up to 1.5 s for the local spam list (Android allows about 5 s).
+            var waitedMs = 0
+            while (!NumberLists.isLoaded && waitedMs < 1500) { Thread.sleep(10); waitedMs += 10 }
+
             val decision = CallPipeline.decide(
                 info = CallInfo(number = number, verification = verification, callsFromNumberLast10Min = earlierCalls),
                 isBlocked = Blocklist::isBlockedNumber,
                 isContact = isContact,
                 isTrusted = Blocklist::isTrustedNumber,
                 autoReject = settings.autoRejectCalls,
+                lookup = NumberLists::lookup,
+                onMiss = NumberLists::markForLookup,
             )
 
             val reject = decision.action == CallAction.REJECT
@@ -76,9 +84,11 @@ class PhishCallScreeningService : CallScreeningService() {
             )
 
             // Log and notify only after Android has its answer, so the decision is never delayed.
+            CallStats.record(decision)
             if (decision.stage != CallStage.CONTACTS && decision.stage != CallStage.TRUSTED) CallStateTracker.markUnknownCall()
             val summary = CallPipeline.summary(decision)
-            Log.i(TAG, "call ${mask(key)}: $summary (stage=${decision.stage}, micros=${decision.micros})")
+            Log.i(TAG, "call ${mask(key)}: $summary (stage=${decision.stage}, micros=${decision.micros}" +
+                (if (waitedMs > 0) ", waited ${waitedMs} ms for the spam list" else "") + ")")
             val shown = number.ifEmpty { "Hidden number" }
             ThreatLog.record(Channel.CALL, shown, summary, decision.verdict, AndroidClock.label())
             // Numbers you blocked yourself are rejected silently; scored scams get a notification.

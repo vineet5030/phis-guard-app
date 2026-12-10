@@ -16,6 +16,7 @@ import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.GppGood
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.MarkEmailUnread
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -30,6 +31,9 @@ import com.phishguard.ui.components.settings.ExportContent
 import com.phishguard.features.settings.LogRetention
 import com.phishguard.ui.components.settings.StatusContent
 import com.phishguard.ui.components.settings.TestCenterContent
+import com.phishguard.ui.components.settings.CallSpeedContent
+import com.phishguard.features.calls.CallStats
+import com.phishguard.features.numbers.NumberLists
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material.icons.outlined.TextIncrease
@@ -146,6 +150,7 @@ fun SettingsScreen(
                             if (settings.logRetention == LogRetention.SESSION) "not saved" else settings.logRetention.label.lowercase(),
                         RowEnd.Chevron, onClick = { sheet = SettingsSheet.PRIVACY }) },
                     { SettingsRow(Icons.Outlined.FactCheck, Strings.TestCenterTitle, Strings.TestCenterDesc, RowEnd.Chevron, onClick = { sheet = SettingsSheet.TESTS }) },
+                    { SettingsRow(Icons.Outlined.Speed, Strings.CallSpeedTitle, Strings.CallSpeedDesc, RowEnd.Chevron, onClick = { sheet = SettingsSheet.SPEED }) },
                 ))
             }
             item {
@@ -249,15 +254,17 @@ fun SettingsScreen(
             ExportContent(ThreatLog.events.value.size) { msg -> sheet = null; notify(msg, null) }
         }
         SettingsSheet.TESTS -> InfoSheet(Strings.TestCenterTitle, { sheet = null }) { TestCenterContent() }
+        SettingsSheet.SPEED -> InfoSheet(Strings.CallSpeedTitle, { sheet = null }) { CallSpeedContent { msg -> notify(msg, null) } }
         SettingsSheet.DELETE_ALL -> AlertDialog(
             onDismissRequest = { sheet = null },
             containerColor = PgColors.Surface,
             title = { Text("Delete all local data?", style = PgType.Title) },
-            text = { Text("Permanently removes from this device: the activity log (your scans and demo samples), blocked and trusted numbers, blocked domains, report counts and your Wrong-verdict answers. Settings switches stay as they are. This can't be undone.", style = PgType.Body) },
+            text = { Text("Permanently removes from this device: the activity log (your scans and demo samples), blocked and trusted numbers, blocked domains, report counts, your Wrong-verdict answers, the local spam list, call speed totals and unknown callers waiting for a lookup. Settings switches stay as they are. This can't be undone.", style = PgType.Body) },
             confirmButton = {
                 TextButton(onClick = {
                     // Clearing the in-memory copies also removes them from storage (LocalData saves every change).
                     ThreatLog.clear(); Blocklist.clearAll(); VerdictFeedback.clearAll()
+                    CallStats.clear(); NumberLists.clearAll()
                     sheet = null; notify("All local data deleted", null)
                 }) { Text("Delete everything", color = PgColors.Danger) }
             },
@@ -267,4 +274,4 @@ fun SettingsScreen(
     }
 }
 
-private enum class SettingsSheet { HELP, ABOUT, TRUSTED, BLOCKED, CLEAR, RESET_DEMO, STATUS, PRIVACY, TESTS, DELETE_ALL, EXPORT }
+private enum class SettingsSheet { HELP, ABOUT, TRUSTED, BLOCKED, CLEAR, RESET_DEMO, STATUS, PRIVACY, TESTS, DELETE_ALL, EXPORT, SPEED }

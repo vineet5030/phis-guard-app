@@ -15,6 +15,8 @@ import com.phishguard.core.QrResult
 import com.phishguard.features.links.QrFilePicker
 import com.phishguard.data.demo.DemoData
 import com.phishguard.data.storage.FileStore
+import com.phishguard.features.numbers.InMemoryNumberStore
+import com.phishguard.features.numbers.NumberLists
 import com.phishguard.data.storage.LocalData
 import com.phishguard.ui.PhishGuardApp
 import java.awt.GraphicsEnvironment
@@ -45,6 +47,7 @@ fun main() {
     // only on the very first start; after that use Settings → Load / Reset Demo Data.
     // Nothing you saved is cleared.
     LocalData.install(FileStore())
+    NumberLists.install(InMemoryNumberStore())
     if (LocalData.isFirstRun) DemoData.load()
     application { PreviewWindow() }
 }

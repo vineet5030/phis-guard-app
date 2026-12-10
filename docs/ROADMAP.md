@@ -5,7 +5,7 @@
 - Call screening that rejects high-risk calls; warnings for SMS/email/links; OTP-during-call guard
 - UI in small component files; Windows 11 preview; demo data; engine tests incl. 5 ms check
 
-## v0.3 (this version)
+## v0.3
 - **Saved on the device**: settings, blocked/trusted numbers, Wrong-verdict answers and the
   activity log survive restarts (Android: app-private SharedPreferences; Windows preview:
   `%APPDATA%\PhishGuard\data.properties`). Log retention: don't save / 7 / 30 days / until deleted.
@@ -13,6 +13,18 @@
 - Link details keep the link exactly as written (http stays http), show the domain and say a domain is not proof.
 - QR codes read from a picture (photo picker, no camera permission), with a UPI "scan to pay" warning.
 - Rule-set version + date in Protection Status; Google Play SMS rules explained (docs/ANDROID_PLAY_POLICY.md).
+
+## v0.4 (this version): phase 2 + 3, call screening core and speed
+- Call check order: block list → saved contact → trusted → **local spam list** → risk score;
+  any error allows the call. Numbers normalised with libphonenumber; contacts kept in memory.
+- **Local spam list** in SQLite on the phone (`community`, `score_cache`, `pending_lookup`,
+  each keyed by the normalised number), preloaded into a sorted in-memory index with a
+  Bloom filter: the call path never touches the database. Unknown callers are queued for an
+  online lookup later (phase 6).
+- **Call check speed** (Settings): calls checked, spam blocked, average / slowest decision
+  time, list size, a speed test (10,000 lookups + 1,000 full call checks on 100,000 numbers)
+  and Add / Remove 100,000 made-up test numbers to measure a full-size list on the phone.
+- Benchmark test: `SpeedBenchmarkTest` prints the same timings on the PC.
 
 ## Next
 1. Verify everything on a real Android phone (call screening role, SMS, notifications).

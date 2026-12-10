@@ -3,6 +3,7 @@ package com.phishguard.data.storage
 import com.phishguard.core.dateTimeLabel
 import com.phishguard.core.nowMillis
 import com.phishguard.features.blocklist.Blocklist
+import com.phishguard.features.calls.CallStats
 import com.phishguard.features.feedback.VerdictFeedback
 import com.phishguard.features.settings.LogRetention
 import com.phishguard.features.settings.ProtectionSettings
@@ -27,6 +28,8 @@ import kotlinx.coroutines.launch
  *  - Settings (switches + retention choice): until you change them.
  *  - Blocked / trusted numbers, blocked domains, report counts: until you remove them.
  *  - Wrong-verdict answers: until you undo them or delete all data.
+ *  - Call check speed totals: until you delete all data.
+ *  - Local spam list (community, saved scores, test numbers): SQLite, see NumberLists.
  *  - Activity log: per the retention setting (session only, 7 days, 30 days, or until deleted).
  *
  * Nothing is uploaded. Android keeps it in app-private storage (removed on uninstall,
@@ -44,6 +47,7 @@ object LocalData {
         const val FEEDBACK = "feedback"
         const val LOG = "activityLog"
         const val SAVED_AT = "savedAt"
+        const val CALL_STATS = "callStats"
     }
     private const val FORMAT = "1"
     private const val DAY_MS = 24L * 60 * 60 * 1000
@@ -83,6 +87,7 @@ object LocalData {
             launch { Blocklist.blockedDomains.drop(1).collect { write(K.DOMAINS, Codec.encodeSet(it)) } }
             launch { Blocklist.reports.drop(1).collect { write(K.REPORTS, Codec.encodeCounts(it)) } }
             launch { VerdictFeedback.answers.drop(1).collect { write(K.FEEDBACK, Codec.encodeFeedback(it)) } }
+            launch { CallStats.state.drop(1).collect { write(K.CALL_STATS, CallStats.encode(it)) } }
             launch {
                 combine(
                     ThreatLog.events,
@@ -105,6 +110,7 @@ object LocalData {
             reports = Codec.decodeCounts(store.get(K.REPORTS)),
         )
         VerdictFeedback.restore(Codec.decodeFeedback(store.get(K.FEEDBACK)))
+        CallStats.decode(store.get(K.CALL_STATS))?.let { CallStats.restore(it) }
         val retention = ProtectionSettings.current.logRetention
         ThreatLog.restore(keep(Codec.decodeLog(store.get(K.LOG)), retention))
         _lastSaved.value = store.get(K.SAVED_AT)?.toLongOrNull()

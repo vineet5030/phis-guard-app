@@ -50,6 +50,7 @@ fun PrivacyContent(
     SavedRow("Settings (switches, retention)", "Kept until you change them")
     SavedRow("Blocked & trusted numbers", "Kept until you remove them")
     SavedRow("Wrong-verdict answers", "Kept until you undo them or delete all data")
+    SavedRow("Local spam list, call speed totals and unknown callers to look up later", "Kept until you delete all data (never uploaded yet)")
     SavedRow("Activity log (incl. message text)", if (retention == LogRetention.SESSION) "Not kept: cleared when the app closes" else "Kept for: ${retention.label}")
     SavedRow("Call audio", "Never heard, recorded or stored")
     Text(

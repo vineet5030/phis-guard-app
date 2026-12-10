@@ -3,7 +3,10 @@ package com.phishguard.features.calls
 import com.phishguard.core.Channel
 import com.phishguard.core.RiskTier
 import com.phishguard.core.Verdict
+import com.phishguard.features.numbers.NumberHit
+import com.phishguard.features.numbers.NumberKind
 import com.phishguard.features.scoring.PhishGuardEngine
+import com.phishguard.features.scoring.Thresholds
 import kotlin.time.TimeSource
 
 /** Which check decided a call. Shown in Logs and in `adb logcat`. */
@@ -11,6 +14,7 @@ enum class CallStage(val label: String) {
     BLOCKLIST("Block list"),
     CONTACTS("Saved contact"),
     TRUSTED("Your trusted list"),
+    LOCAL_LIST("Local spam list"),
     SCORE("Risk score"),
     HIDDEN("Hidden number"),
     ERROR("Error, allowed to be safe"),
@@ -32,7 +36,10 @@ data class CallDecision(
  *  1. block list   → reject (your own choice, always honoured)
  *  2. saved contact → allow
  *  3. trusted list ("Not spam") → allow
- *  4. everything else → the on-device risk score (reject ≥ 85% if Auto-Drop is on, warn 50–84%)
+ *  4. local spam list (community reports and saved scores, preloaded in memory)
+ *     → its score: ≥ 85% reject if Auto-Drop is on (else warn), 50–84% warn, below 50% allow
+ *  5. not on the list → mark it for an online lookup later (in the background) and use
+ *     the on-device risk score, with the same thresholds
  * Any exception at any stage → ALLOW. A bug must never block a real call.
  *
  * The lookups are passed in, so the same code runs in tests and on the phone.
@@ -46,6 +53,8 @@ object CallPipeline {
         isTrusted: (String) -> Boolean,
         autoReject: Boolean,
         score: (CallInfo) -> Verdict = { PhishGuardEngine.checkCall(it) },
+        lookup: (String) -> NumberHit? = { null },
+        onMiss: (String) -> Unit = {},
     ): CallDecision {
         val start = TimeSource.Monotonic.markNow()
         fun done(stage: CallStage, action: CallAction, verdict: Verdict): CallDecision {
@@ -66,8 +75,15 @@ object CallPipeline {
                 isTrusted(number) ->
                     done(CallStage.TRUSTED, CallAction.ALLOW, fixed(0.0, RiskTier.ALLOW, "You marked this number as safe"))
                 else -> {
-                    val v = score(info)
-                    done(CallStage.SCORE, actionFor(v, autoReject), v)
+                    val hit = lookup(number)
+                    if (hit != null) {
+                        val v = listVerdict(hit)
+                        done(CallStage.LOCAL_LIST, actionFor(v, autoReject), v)
+                    } else {
+                        onMiss(number)
+                        val v = score(info)
+                        done(CallStage.SCORE, actionFor(v, autoReject), v)
+                    }
                 }
             }
         } catch (e: Throwable) {
@@ -79,6 +95,20 @@ object CallPipeline {
         RiskTier.BLOCK -> if (autoReject) CallAction.REJECT else CallAction.WARN
         RiskTier.WARN -> CallAction.WARN
         RiskTier.ALLOW -> CallAction.ALLOW
+    }
+
+    private fun listVerdict(hit: NumberHit): Verdict {
+        val tier = when {
+            hit.score >= Thresholds.BLOCK -> RiskTier.BLOCK
+            hit.score >= Thresholds.WARN -> RiskTier.WARN
+            else -> RiskTier.ALLOW
+        }
+        val reason = when (hit.kind) {
+            NumberKind.COMMUNITY -> "On the community spam list" + if (hit.reports > 0) " (${hit.reports} reports)" else ""
+            NumberKind.CACHE -> "Score saved from an earlier check of this number"
+            NumberKind.TEST -> "On the test spam list (made-up numbers for the speed test)"
+        }
+        return Verdict(Channel.CALL, hit.score, tier, listOf(reason), 0)
     }
 
     private fun fixed(score: Double, tier: RiskTier, reason: String) =
