@@ -12,6 +12,7 @@ import com.phishguard.features.settings.Settings
 import com.phishguard.ui.components.settings.PrivacyContent
 import com.phishguard.ui.components.settings.StatusContent
 import com.phishguard.ui.components.settings.TestCenterContent
+import com.phishguard.ui.components.settings.CallSpeedContent
 import com.phishguard.ui.theme.PgColors
 import com.phishguard.ui.theme.PhishGuardTheme
 import com.phishguard.ui.components.splash.IntroSplash
@@ -110,6 +111,7 @@ class ScreenshotTest {
                 PrivacyContent(WindowsPreview.permissionStatus(), preview = true, retention = LogRetention.DAYS_30, onRetention = {}, onExport = {}, onDeleteAll = {})
             },
             Page("testcenter_sheet.png") { TestCenterContent() },
+            Page("callspeed_sheet.png") { CallSpeedContent {} },
         )
         pages.forEach { (file, content) ->
             val scene = ImageComposeScene(
