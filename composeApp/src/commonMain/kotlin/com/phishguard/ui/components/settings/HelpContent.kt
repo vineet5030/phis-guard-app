@@ -3,11 +3,12 @@ package com.phishguard.ui.components.settings
 import androidx.compose.runtime.Composable
 import com.phishguard.ui.components.common.InfoParagraph
 import com.phishguard.ui.model.RiskWording
+import com.phishguard.ui.model.ProtectionStatus
 
 /** Text for the Help (?) sheet on Settings. */
 @Composable
 fun HelpContent() {
-    InfoParagraph("How PhishGuard decides", "Every call, SMS, email and link gets a risk score from 0 to 100%, worked out on this phone in a few milliseconds, with no internet. ${RiskWording.legend()}.")
+    InfoParagraph("How PhishGuard decides", "Every call, SMS, email and link gets a risk score from 0 to 100%, worked out on this phone in a few milliseconds, with no internet. ${RiskWording.legend()}. It uses built-in rules with weighted scoring, not a trained AI model yet (details in Protection Status).")
     InfoParagraph("Same lines for every type", "Calls, SMS, emails and links all use these same score lines. What differs is the evidence each type looks at (caller ID and country codes for calls, scam phrases and links for SMS, sender checks for email).")
     InfoParagraph("The numbers on each screen", "Checked = everything looked at. Threats caught = blocked + warned. Auto-blocked % (Shield) = blocked ÷ threats caught, rounded to one decimal (2 of 7 = 28.6%). The line under the ring shows the actual counts.")
     InfoParagraph("Status words", "Active = switched on and Android gave the access it needs. Needs access = switched on but a permission is missing. Simulated = Windows preview, nothing real is protected. Off = switched off. Settings → Protection Status lists them all.")
@@ -27,5 +28,6 @@ fun HelpContent() {
 fun AboutContent(platformName: String) {
     InfoParagraph("PhishGuard AI 0.3.0", "Anti-phishing and spam protection for calls, SMS, email and links. Running on: $platformName.")
     InfoParagraph("Private by design", "All checks run on the device. Messages and numbers are never uploaded.")
-    InfoParagraph("Built with", "Kotlin, Compose Multiplatform and Material 3. Detection engine: on-device scoring of scam signals (Hindi, Hinglish and English phrases, fake brand links, spoofed caller IDs).")
+    InfoParagraph("Built with", "Kotlin, Compose Multiplatform and Material 3.")
+    InfoParagraph("Rules or AI?", ProtectionStatus.DETECTION_NOTE)
 }

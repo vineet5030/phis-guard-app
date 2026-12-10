@@ -15,6 +15,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.phishguard.core.PermissionStatus
@@ -48,9 +53,17 @@ fun PrivacyContent(
     SavedRow("Activity log (incl. message text)", if (retention == LogRetention.SESSION) "Not kept: cleared when the app closes" else "Kept for: ${retention.label}")
     SavedRow("Call audio", "Never heard, recorded or stored")
     Text(
-        if (LocalData.isPersistent) "Saved in: ${LocalData.location}" else "Saving is off in this view (memory only).",
+        if (LocalData.isPersistent) "Saved privately on this device." else "Saving is off in this view (memory only).",
         style = PgType.Caption, modifier = Modifier.padding(top = 6.dp),
     )
+    // The full path can contain the user's name, so it's hidden unless asked for (keeps screenshots clean).
+    var showPath by remember { mutableStateOf(false) }
+    if (LocalData.isPersistent) {
+        TextButton(onClick = { showPath = !showPath }, contentPadding = PaddingValues(horizontal = 0.dp)) {
+            Text(if (showPath) "Hide advanced storage details" else "Advanced storage details", color = PgColors.Cyan)
+        }
+        if (showPath) Text("Location: ${LocalData.location}", style = PgType.Caption)
+    }
     Text(
         "Last saved: ${lastSaved?.let { dateTimeLabel(it) } ?: "nothing saved yet"}",
         style = PgType.Caption,

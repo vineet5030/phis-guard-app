@@ -21,6 +21,11 @@ object ProtectionStatus {
     const val RULES_NOTE = "All detection rules ship inside the app and work offline. The app never downloads rules, so there is nothing unverified to load: " +
         "rules only change when you install a new version, and Android checks the app's signature before installing it. " +
         "Online rule updates would need a signed download that is checked before use; that is planned, not built."
+    /** Plain answer to "is this AI or rules?" Shown in Protection Status, Help and About. */
+    const val DETECTION_NOTE = "Built-in rules find warning signs: scam phrases in English, Hindi and Hinglish, fake bank and brand links, " +
+        "short and http links, spoofed or foreign caller IDs, OTP requests during calls. Each sign has a weight, and a logistic formula " +
+        "(the same maths a logistic-regression AI model uses) turns them into a 0–100% risk score in under a millisecond. " +
+        "Today the weights are set by hand from known scams: no trained AI model is used yet. Training them on public scam datasets is the next step."
     const val PLAY_NOTE = "Call screening uses Android's Caller ID & spam role (no call-log permission). Reading SMS uses RECEIVE_SMS, which Google Play " +
         "only allows for approved apps (the \"Caller ID, spam detection and spam blocking\" exception, via a Permissions Declaration Form). " +
         "Installed from an APK it works as normal. PhishGuard never deletes or hides SMS: that needs the default SMS app role."

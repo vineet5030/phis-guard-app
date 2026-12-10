@@ -38,6 +38,7 @@ fun StatusContent(settings: Settings, perms: PermissionStatus, preview: Boolean)
             NeonPill(line.state.label, c)
         }
     }
+    InfoParagraph("How detection works: rules, scored like an AI model", ProtectionStatus.DETECTION_NOTE)
     InfoParagraph("Detection rules: ${ProtectionStatus.RULES_VERSION}, updated ${ProtectionStatus.RULES_UPDATED}", ProtectionStatus.RULES_NOTE)
     InfoParagraph("Android & Google Play", ProtectionStatus.PLAY_NOTE)
 }

@@ -61,6 +61,10 @@ fun LinkDetails(text: String, modifier: Modifier = Modifier) {
                     else "Final destination: not checked (redirects are not followed)",
                     style = PgType.Caption,
                 )
+                Text(
+                    "Why not checked: following a link contacts the scammer's server, which can tell them your phone is active. PhishGuard never does that.",
+                    style = PgType.Caption,
+                )
                 if (lookalike) Text("⚠ Uses the name ${brand!!.uppercase()} but is not their official site.", style = PgType.Body.copy(color = PgColors.Warn))
                 if (short) Text("⚠ Shortened link: the real destination is hidden. PhishGuard doesn't open links, so it can't see where this one leads.", style = PgType.Body.copy(color = PgColors.Warn))
                 if (host.contains("xn--")) Text("⚠ Uses look-alike international letters.", style = PgType.Body.copy(color = PgColors.Warn))

@@ -1,5 +1,6 @@
 package com.phishguard.ui.components.settings
 
+import com.phishguard.core.RiskTier
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,6 +47,10 @@ fun TestCenterContent() {
             Column(Modifier.weight(1f)) {
                 Text(case.title, style = PgType.Subtitle)
                 Text(case.why, style = PgType.Caption)
+                Text(
+                    "Expected: " + if (RiskTier.ALLOW in case.expected) "Safe" else "Suspicious or Blocked",
+                    style = PgType.Caption.copy(color = PgColors.TextSecondary),
+                )
             }
             results?.get(i)?.let { v ->
                 val ok = v.tier in case.expected

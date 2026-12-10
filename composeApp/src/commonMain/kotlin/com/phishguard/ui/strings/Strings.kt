@@ -21,8 +21,8 @@ object Strings {
     // Home
     const val HeroSecured = "YOUR PHONE IS SECURED"
     const val HeroAtRisk = "PROTECTION NEEDS ATTENTION"
-    const val HeroShieldOn = "AI Shield: ACTIVE"
-    const val HeroShieldPartial = "AI Shield: PARTIAL"
+    const val HeroShieldOn = "Scam Shield: ACTIVE"
+    const val HeroShieldPartial = "Scam Shield: PARTIAL"
     const val ThreatsCaught = "Threats Caught"
     const val LiveCoverage = "Live Coverage"
     const val CoreUnits = "4 CORE PROTECTIONS"
@@ -89,7 +89,7 @@ object Strings {
     const val ProfilePlan = "PhishGuard Free · Active"
     const val Protected = "Protected"
     const val SectionBlocking = "BLOCKING PREFERENCES"
-    const val SectionAi = "AI ASSISTANT & SCREENER"
+    const val SectionAi = "CALL HANDLING & OTP"
     const val SectionPermissions = "PHONE PERMISSIONS"
     const val SectionPrivacy = "NOTIFICATIONS & PRIVACY"
     const val SectionSystem = "SYSTEM & SUPPORT"
@@ -144,7 +144,7 @@ object Strings {
     const val PreviewPlan = "Protection simulated · demo data"
     const val PreviewStatus = "Preview · simulated"
     const val HeroPreview = "PREVIEW MODE"
-    const val HeroShieldSimulated = "AI Shield: SIMULATED (demo data)"
+    const val HeroShieldSimulated = "Scam Shield: SIMULATED (demo data)"
     const val Simulated = "Simulated"
     const val PreviewNote = "Windows preview: no real calls or SMS here, so protection is simulated with demo data. Permissions work only on an Android phone."
 }
