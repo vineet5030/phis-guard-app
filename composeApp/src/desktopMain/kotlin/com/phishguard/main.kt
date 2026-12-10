@@ -62,6 +62,6 @@ private fun ApplicationScope.PreviewWindow() {
             position = WindowPosition(Alignment.Center),
         ),
     ) {
-        PhishGuardApp(DesktopPreview, DesktopPreview.permissionStatus())
+        PhishGuardApp(DesktopPreview, DesktopPreview.permissionStatus(), intro = true)
     }
 }

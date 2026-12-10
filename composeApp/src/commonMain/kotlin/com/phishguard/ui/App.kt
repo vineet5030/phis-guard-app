@@ -41,6 +41,7 @@ import com.phishguard.ui.screens.logs.LogsScreen
 import com.phishguard.ui.screens.settings.SettingsScreen
 import com.phishguard.ui.screens.shield.ShieldScreen
 import com.phishguard.ui.theme.PhishGuardTheme
+import com.phishguard.ui.components.splash.IntroSplash
 
 /**
  * The whole app UI. Android (MainActivity) and Windows (main.kt) both just call this.
@@ -54,7 +55,10 @@ fun PhishGuardApp(
     permissions: PermissionStatus,
     startTab: Tab = Tab.HOME,
     animate: Boolean = true,
+    /** Show the animated brand intro first (phone and Windows app; off in screenshot tests). */
+    intro: Boolean = false,
 ) {
+    var showIntro by rememberSaveable { mutableStateOf(intro) }
     val settings by ProtectionSettings.state.collectAsState()
     PhishGuardTheme(largeText = settings.largeText) {
         val events by ThreatLog.events.collectAsState()
@@ -136,5 +140,6 @@ fun PhishGuardApp(
                 },
             )
         }
+        if (showIntro) IntroSplash(onFinished = { showIntro = false })
     }
 }

@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity(), PlatformActions {
         )
         Alerts.ensureChannel(this)
         refresh()
-        setContent { PhishGuardApp(this, permissions) }
+        setContent { PhishGuardApp(this, permissions, intro = savedInstanceState == null) }
     }
 
     override fun onResume() {

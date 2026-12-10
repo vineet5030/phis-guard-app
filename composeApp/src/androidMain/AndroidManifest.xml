@@ -15,7 +15,7 @@
         android:allowBackup="false"
         android:icon="@drawable/ic_launcher"
         android:label="PhishGuard"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@style/Theme.PhishGuard">
 
         <!-- Camera QR scanner: let Google Play services fetch its module ahead of first use -->
         <meta-data

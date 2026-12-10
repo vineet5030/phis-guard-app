@@ -14,6 +14,7 @@ import com.phishguard.ui.components.settings.StatusContent
 import com.phishguard.ui.components.settings.TestCenterContent
 import com.phishguard.ui.theme.PgColors
 import com.phishguard.ui.theme.PhishGuardTheme
+import com.phishguard.ui.components.splash.IntroSplash
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import com.phishguard.core.PermissionStatus
@@ -126,6 +127,25 @@ class ScreenshotTest {
             scene.close()
             assertTrue(png.size > 20_000, "$file looks blank")
         }
+    }
+
+    /** The brand intro, caught mid-animation (light band over the name): intro.png. */
+    @Test
+    fun renderIntro() {
+        val density = 2.625f
+        val scene = ImageComposeScene(
+            width = (412 * density).toInt(),
+            height = (915 * density).toInt(),
+            density = Density(density),
+        ) {
+            PhishGuardTheme { IntroSplash(onFinished = {}) }
+        }
+        scene.render(0)
+        scene.render(700_000_000L)
+        val png = scene.render(900_000_000L).encodeToData()!!.bytes
+        File("build/screenshots").apply { mkdirs() }.resolve("intro.png").writeBytes(png)
+        scene.close()
+        assertTrue(png.size > 10_000, "intro.png looks blank")
     }
 }
 
