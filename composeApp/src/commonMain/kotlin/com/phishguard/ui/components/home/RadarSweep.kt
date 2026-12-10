@@ -48,7 +48,7 @@ fun RadarSweep(color: Color, modifier: Modifier = Modifier, animate: Boolean = t
         }
         // dark centre so the title on top stays readable while the sweep passes
         drawCircle(
-            Brush.radialGradient(listOf(PgColors.Surface.copy(alpha = 0.75f), Color.Transparent), center = c, radius = r * 0.75f),
+            Brush.radialGradient(listOf(PgColors.Surface.copy(alpha = 0.92f), Color.Transparent), center = c, radius = r * 0.75f),
             radius = r * 0.75f, center = c,
         )
         val rad = a * PI / 180.0

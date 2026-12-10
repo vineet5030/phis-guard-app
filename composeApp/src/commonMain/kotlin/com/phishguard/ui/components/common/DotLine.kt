@@ -25,9 +25,12 @@ fun DotLine(
 ) {
     Text(
         buildAnnotatedString {
-            items.forEachIndexed { i, (label, value) ->
+            items.forEachIndexed { i, (rawLabel, rawValue) ->
+                // keep each "Label: value" together; lines only break between items
+                val label = rawLabel.replace(' ', '\u00A0')
+                val value = rawValue.replace(' ', '\u00A0')
                 if (i > 0) withStyle(SpanStyle(color = PgColors.TextMuted)) { append("  •  ") }
-                withStyle(SpanStyle(color = PgColors.TextSecondary)) { append(if (value.isEmpty()) label else "$label: ") }
+                withStyle(SpanStyle(color = PgColors.TextSecondary)) { append(if (value.isEmpty()) label else "$label:\u00A0") }
                 withStyle(SpanStyle(color = valueColor, fontWeight = FontWeight.SemiBold)) { append(value) }
             }
         },
