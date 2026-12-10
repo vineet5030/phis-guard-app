@@ -16,7 +16,14 @@ data class ProtectionLine(val name: String, val state: ProtState, val needs: Str
 /** Works out, for each protection, whether it is really running on this device. */
 object ProtectionStatus {
     const val RULES_VERSION = "Built-in rules v0.2.0"
-    const val RULES_NOTE = "All detection rules ship inside the app and work offline. There are no online rule updates yet, so new scam patterns arrive with app updates."
+    /** Date the built-in rule set was last changed. Update it whenever ScamLexicon / BrandRegistry change. */
+    const val RULES_UPDATED = "10 Dec 2026"
+    const val RULES_NOTE = "All detection rules ship inside the app and work offline. The app never downloads rules, so there is nothing unverified to load: " +
+        "rules only change when you install a new version, and Android checks the app's signature before installing it. " +
+        "Online rule updates would need a signed download that is checked before use; that is planned, not built."
+    const val PLAY_NOTE = "Call screening uses Android's Caller ID & spam role (no call-log permission). Reading SMS uses RECEIVE_SMS, which Google Play " +
+        "only allows for approved apps (the \"Caller ID, spam detection and spam blocking\" exception, via a Permissions Declaration Form). " +
+        "Installed from an APK it works as normal. PhishGuard never deletes or hides SMS: that needs the default SMS app role."
 
     fun lines(settings: Settings, perms: PermissionStatus, preview: Boolean): List<ProtectionLine> {
         fun state(on: Boolean, granted: Boolean) = when {

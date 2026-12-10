@@ -12,15 +12,18 @@ fun HelpContent() {
     InfoParagraph("The numbers on each screen", "Checked = everything looked at. Threats caught = blocked + warned. Auto-blocked % (Shield) = blocked ÷ threats caught.")
     InfoParagraph("Low risk · allowed", "Some warning signs were found but not enough to warn you. The item is let through and you can still block it from Logs.")
     InfoParagraph("Block or trust a sender", "Open a call or SMS entry in Logs and tap Block sender or Not spam (you can Undo right after). Manage both lists under Blocking Preferences. Email and link entries don't have these buttons: mark spam emails in your mail app instead.")
-    InfoParagraph("Demo data", "Load Demo Data adds 12 sample entries once (pressing it again tells you they're already there). Reset Demo Data removes only those samples.")
-    InfoParagraph("Check something yourself", "Shield tab → Quick Scan: paste an SMS, a link or a phone number.")
-    InfoParagraph("Permissions", "Call screening, SMS and notification access are needed on an Android phone for live protection. They do nothing in the Windows preview.")
+    InfoParagraph("Wrong verdict?", "Open any log entry and tap It's a scam / It's actually safe. A ✓ Saved line confirms it, and Undo removes it again. Your answer is stored on this device only and does not change the score or block anything by itself.")
+    InfoParagraph("Links", "PhishGuard shows each link exactly as written (http stays http), its domain, and warnings for look-alike, shortened and unencrypted links. It never opens links, so where a short link or redirect really leads is shown as \"not checked\". A domain name alone is not proof that a site is genuine.")
+    InfoParagraph("What is saved", "Settings, blocked and trusted numbers and Wrong-verdict answers are kept after you close the app. The activity log is kept for 30 days by default; change it in Privacy & Data, where you can also export (after you agree) or delete everything.")
+    InfoParagraph("Demo data", "Load Demo Data adds 12 sample entries once (pressing it again tells you they're already there). Reset Demo Data removes only those samples; your scans, lists and answers stay. The Windows preview adds the samples by itself only on its very first start.")
+    InfoParagraph("Check something yourself", "Shield tab → Quick Scan: paste an SMS, a link or a phone number, or tap the QR button to check a QR code from a picture. Settings → Test Center has 6 ready-made examples.")
+    InfoParagraph("Permissions", "Call screening, SMS and notification access are needed on an Android phone for live protection. They do nothing in the Windows preview. Settings → Protection Status shows what is really running.")
 }
 
 /** Text for the About sheet. */
 @Composable
 fun AboutContent(platformName: String) {
-    InfoParagraph("PhishGuard AI 0.2.0", "Anti-phishing and spam protection for calls, SMS, email and links. Running on: $platformName.")
+    InfoParagraph("PhishGuard AI 0.3.0", "Anti-phishing and spam protection for calls, SMS, email and links. Running on: $platformName.")
     InfoParagraph("Private by design", "All checks run on the device. Messages and numbers are never uploaded.")
     InfoParagraph("Built with", "Kotlin, Compose Multiplatform and Material 3. Detection engine: on-device scoring of scam signals (Hindi, Hinglish and English phrases, fake brand links, spoofed caller IDs).")
 }

@@ -26,6 +26,8 @@ import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.FactCheck
 import com.phishguard.features.feedback.VerdictFeedback
 import com.phishguard.ui.components.settings.PrivacyContent
+import com.phishguard.ui.components.settings.ExportContent
+import com.phishguard.features.settings.LogRetention
 import com.phishguard.ui.components.settings.StatusContent
 import com.phishguard.ui.components.settings.TestCenterContent
 import androidx.compose.material.icons.outlined.Science
@@ -207,19 +209,35 @@ fun SettingsScreen(
         )
         SettingsSheet.STATUS -> InfoSheet(Strings.StatusTitle, { sheet = null }) { StatusContent(settings, permissions, preview) }
         SettingsSheet.PRIVACY -> InfoSheet(Strings.PrivacyTitle, { sheet = null }) {
-            PrivacyContent(permissions, preview, onDeleteAll = { sheet = SettingsSheet.DELETE_ALL })
+            PrivacyContent(
+                permissions, preview,
+                retention = settings.logRetention,
+                onRetention = { r ->
+                    val old = settings.logRetention
+                    set { it.copy(logRetention = r) }
+                    if (r != old) notify("Activity log: ${if (r == LogRetention.SESSION) "not saved after closing" else "kept for ${r.label.lowercase()}"}") {
+                        set { it.copy(logRetention = old) }
+                    }
+                },
+                onExport = { sheet = SettingsSheet.EXPORT },
+                onDeleteAll = { sheet = SettingsSheet.DELETE_ALL },
+            )
+        }
+        SettingsSheet.EXPORT -> InfoSheet("Export my data", { sheet = null }) {
+            ExportContent(ThreatLog.events.value.size) { msg -> sheet = null; notify(msg, null) }
         }
         SettingsSheet.TESTS -> InfoSheet(Strings.TestCenterTitle, { sheet = null }) { TestCenterContent() }
         SettingsSheet.DELETE_ALL -> AlertDialog(
             onDismissRequest = { sheet = null },
             containerColor = PgColors.Surface,
             title = { Text("Delete all local data?", style = PgType.Title) },
-            text = { Text("Removes the activity log, blocked and trusted numbers and your Wrong-verdict answers. Settings switches stay as they are.", style = PgType.Body) },
+            text = { Text("Permanently removes from this device: the activity log (your scans and demo samples), blocked and trusted numbers, blocked domains, report counts and your Wrong-verdict answers. Settings switches stay as they are. This can't be undone.", style = PgType.Body) },
             confirmButton = {
                 TextButton(onClick = {
-                    ThreatLog.clear(); Blocklist.clearAll(); VerdictFeedback.clearAll(); DemoData.reset()
+                    // Clearing the in-memory copies also removes them from storage (LocalData saves every change).
+                    ThreatLog.clear(); Blocklist.clearAll(); VerdictFeedback.clearAll()
                     sheet = null; notify("All local data deleted", null)
-                }) { Text("Delete", color = PgColors.Danger) }
+                }) { Text("Delete everything", color = PgColors.Danger) }
             },
             dismissButton = { TextButton(onClick = { sheet = null }) { Text(Strings.Cancel, color = PgColors.TextPrimary) } },
         )
@@ -227,4 +245,4 @@ fun SettingsScreen(
     }
 }
 
-private enum class SettingsSheet { HELP, ABOUT, TRUSTED, BLOCKED, CLEAR, RESET_DEMO, STATUS, PRIVACY, TESTS, DELETE_ALL }
+private enum class SettingsSheet { HELP, ABOUT, TRUSTED, BLOCKED, CLEAR, RESET_DEMO, STATUS, PRIVACY, TESTS, DELETE_ALL, EXPORT }

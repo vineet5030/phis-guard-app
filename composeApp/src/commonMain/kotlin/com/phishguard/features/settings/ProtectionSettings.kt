@@ -13,7 +13,17 @@ data class Settings(
     val otpGuard: Boolean = true,
     /** When on, calls scored BLOCK are rejected silently. When off, they only show a warning. */
     val autoRejectCalls: Boolean = true,
+    /** How long the activity log is kept on the device. Lists and settings are kept until you delete them. */
+    val logRetention: LogRetention = LogRetention.DAYS_30,
 )
+
+/** Activity-log retention choices shown in Privacy & Data. */
+enum class LogRetention(val label: String, val days: Int?) {
+    SESSION("Don't save (cleared when the app closes)", 0),
+    DAYS_7("7 days", 7),
+    DAYS_30("30 days", 30),
+    FOREVER("Until I delete it", null),
+}
 
 object ProtectionSettings {
     private val _state = MutableStateFlow(Settings())
@@ -22,4 +32,7 @@ object ProtectionSettings {
     val current: Settings get() = _state.value
 
     fun update(change: (Settings) -> Settings) = _state.update(change)
+
+    /** Puts back settings saved by an earlier run (called once at start-up). */
+    fun restore(saved: Settings) { _state.value = saved }
 }

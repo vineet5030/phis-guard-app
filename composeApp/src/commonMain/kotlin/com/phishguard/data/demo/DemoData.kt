@@ -21,11 +21,8 @@ object DemoData {
         data class AlreadyLoaded(val count: Int) : LoadResult
     }
 
-    /** Ids of the demo entries currently in the log (so they can be removed without touching anything else). */
-    private val demoIds = mutableSetOf<Long>()
-
-    /** Demo entries still in the log. */
-    fun loadedCount(): Int = ThreatLog.events.value.count { it.id in demoIds }
+    /** Demo entries still in the log. They are marked isDemo, so this survives a restart. */
+    fun loadedCount(): Int = ThreatLog.events.value.count { it.isDemo }
 
     /**
      * Adds the sample entries. Skips if they're already there, so pressing it twice
@@ -34,19 +31,12 @@ object DemoData {
     fun load(): LoadResult {
         val present = loadedCount()
         if (present > 0) return LoadResult.AlreadyLoaded(present)
-        demoIds.clear()
         addAll()
-        return LoadResult.Loaded(demoIds.size)
+        return LoadResult.Loaded(loadedCount())
     }
 
     /** Removes only the demo entries. Returns how many were removed. */
-    fun reset(): Int {
-        val ids = demoIds.toSet()
-        val removed = ThreatLog.events.value.count { it.id in ids }
-        ids.forEach { ThreatLog.remove(it) }
-        demoIds.clear()
-        return removed
-    }
+    fun reset(): Int = ThreatLog.removeWhere { it.isDemo }
 
     private fun addAll() {
 
@@ -96,16 +86,16 @@ object DemoData {
 
     private fun sms(sender: String, body: String, time: String) {
         val v = PhishGuardEngine.checkSms(SmsInfo(sender = sender, body = body))
-        demoIds += ThreatLog.record(Channel.SMS, sender, body, v, time).id
+        ThreatLog.record(Channel.SMS, sender, body, v, time, isDemo = true)
     }
 
     private fun call(info: CallInfo, time: String) {
         val v = PhishGuardEngine.checkCall(info)
-        demoIds += ThreatLog.record(Channel.CALL, info.number, "Incoming call", v, time).id
+        ThreatLog.record(Channel.CALL, info.number, "Incoming call", v, time, isDemo = true)
     }
 
     private fun email(info: EmailInfo, time: String) {
         val v = PhishGuardEngine.checkEmail(info)
-        demoIds += ThreatLog.record(Channel.EMAIL, "${info.fromName} <${info.fromAddress}>", info.subject, v, time).id
+        ThreatLog.record(Channel.EMAIL, "${info.fromName} <${info.fromAddress}>", info.subject, v, time, isDemo = true)
     }
 }

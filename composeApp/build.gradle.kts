@@ -33,6 +33,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.ktx)
+            implementation(libs.zxing.core)   // QR codes from pictures, decoded on the phone
         }
         // UI screenshot test: renders every screen to PNG (see src/desktopTest)
         val desktopTest by getting
@@ -43,6 +44,7 @@ kotlin {
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
+            implementation(libs.zxing.core)
         }
     }
 }
@@ -55,8 +57,8 @@ android {
         applicationId = "com.phishguard"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
     packaging {
         resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }

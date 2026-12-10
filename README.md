@@ -44,13 +44,14 @@ composeApp/src/
 │   │   │   └── verdict/   VerdictPanel, ScoreMeter, ReasonList, EventDetailSheet
 │   │   ├── screens/     home/, logs/, shield/, settings/  (one screen each)
 │   │   └── App.kt       puts it all together
-│   └── data/demo/       DemoData: sample scams for the preview
+│   ├── data/demo/       DemoData: sample scams for the preview
+│   └── data/storage/    LocalData + Codec: saves settings, lists, feedback and the log on the device
 ├── androidMain/         phone-only: MainActivity, call screening service,
 │                        SMS receiver, mail/chat notification listener, alerts
-├── desktopMain/         main.kt: the Windows 11 preview window
-├── commonTest/          EngineTest: scam/safe examples + the 5 ms speed test
-└── desktopTest/         ScreenshotTest: renders every screen to build/screenshots/*.png
-docs/                    setup, architecture & languages, roadmap
+├── desktopMain/         main.kt: the Windows 11 preview window (saves to %APPDATA%\PhishGuard)
+├── commonTest/          EngineTest (scam/safe examples + 5 ms speed test), LocalDataTest, TestCenterSamplesTest
+└── desktopTest/         ScreenshotTest (every screen → build/screenshots/*.png), StorageAndQrTest
+docs/                    setup, architecture & languages, roadmap, ANDROID_PLAY_POLICY.md
 ml/                      (next) Python training of the scoring weights
 backend/                 (later) Go reputation service shared by all users
 ```

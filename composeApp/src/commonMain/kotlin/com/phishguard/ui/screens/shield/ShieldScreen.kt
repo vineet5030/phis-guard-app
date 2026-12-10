@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.phishguard.core.PlatformActions
+import com.phishguard.core.QrResult
 import com.phishguard.core.RiskTier
 import com.phishguard.core.Verdict
 import com.phishguard.features.scoring.PhishGuardEngine
@@ -33,6 +34,7 @@ import com.phishguard.ui.components.verdict.LinkDetails
 import com.phishguard.ui.components.verdict.VerdictPanel
 import androidx.compose.foundation.layout.padding
 import com.phishguard.ui.model.ThreatCounts
+import com.phishguard.ui.model.QrAdvice
 import com.phishguard.ui.model.UnitCatalog
 import com.phishguard.ui.strings.Strings
 import com.phishguard.ui.theme.Dimens
@@ -57,14 +59,29 @@ fun ShieldScreen(
 ) {
     var input by rememberSaveable { mutableStateOf("") }
     var result by remember { mutableStateOf<Verdict?>(null) }
+    var qrNote by remember { mutableStateOf<String?>(null) }
     val units = UnitCatalog.shieldUnits(settings, events, blockedNumbers, trustedNumbers)
     val counts = ThreatCounts.of(events)
 
-    fun scan() {
+    fun scan(source: String = "Manual scan") {
         if (input.isBlank()) return
         val v = PhishGuardEngine.checkAnything(input)
         result = v
-        ThreatLog.record(v.channel, "Manual scan", input.trim(), v, platform.timeLabel())
+        ThreatLog.record(v.channel, source, input.trim(), v, platform.timeLabel())
+    }
+
+    // QR: read the code from a picture on the device, then check what it contains like any pasted text.
+    fun pickQr() = platform.pickQrImage { r ->
+        when (r) {
+            is QrResult.Found -> {
+                input = r.text
+                qrNote = QrAdvice.noteFor(r.text)
+                scan("QR code (picture)")
+            }
+            QrResult.NoCode -> { qrNote = "No QR code found in that picture. Try a sharper, closer one."; result = null }
+            QrResult.Cancelled -> {}
+            is QrResult.Failed -> { qrNote = r.why; result = null }
+        }
     }
 
     Column(modifier.fillMaxSize()) {
@@ -84,7 +101,11 @@ fun ShieldScreen(
                 DefenseSummaryCard(counts, platform.isPreview)
             }
             item(span = { GridItemSpan(3) }) {
-                QuickScanCard(input, { input = it; result = null }, samples, ::scan)
+                QuickScanCard(
+                    input, { input = it; result = null; qrNote = null }, samples, { scan() },
+                    onQr = if (platform.supportsQr) ({ pickQr() }) else null,
+                    note = qrNote,
+                )
             }
             result?.let { v ->
                 item(span = { GridItemSpan(3) }) { GlassCard { VerdictPanel(v); LinkDetails(input, Modifier.padding(top = 14.dp)) } }

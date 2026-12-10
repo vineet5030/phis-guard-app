@@ -38,6 +38,9 @@ import com.phishguard.ui.components.topbar.AppTopBar
 import com.phishguard.ui.model.LogFilter
 import com.phishguard.ui.model.RiskFilter
 import com.phishguard.ui.model.ThreatCounts
+import com.phishguard.core.dateTimeLabel
+import com.phishguard.core.localEpochDay
+import com.phishguard.core.nowMillis
 import com.phishguard.ui.strings.Strings
 import com.phishguard.ui.theme.Dimens
 import com.phishguard.ui.theme.PgColors
@@ -94,8 +97,8 @@ fun LogsScreen(
                 bottom = contentPadding.calculateBottomPadding() + Dimens.ScreenPadding,
             ),
         ) {
-            item { DayHeader(Strings.Today) }
             if (shown.isEmpty()) {
+                item { DayHeader(Strings.Today) }
                 item {
                     val inCategory = events.count { filter.channel == null || it.channel == filter.channel }
                     EmptyMessage(
@@ -108,9 +111,22 @@ fun LogsScreen(
                     )
                 }
             }
-            itemsIndexed(shown, key = { _, e -> e.id }) { i, e ->
-                if (i > 0) HorizontalDivider(color = PgColors.Divider)
-                LogRow(e, onClick = { onOpen(e) })
+            // Saved entries survive a restart, so group them under Today / Yesterday / date.
+            val today = localEpochDay(nowMillis())
+            shown.groupBy { if (it.atMillis == 0L) today else localEpochDay(it.atMillis) }.forEach { (day, dayEvents) ->
+                item(key = "day-$day") {
+                    DayHeader(
+                        when (day) {
+                            today -> Strings.Today
+                            today - 1 -> "YESTERDAY"
+                            else -> dateTimeLabel(dayEvents.first().atMillis).substringBefore(',').uppercase()
+                        },
+                    )
+                }
+                itemsIndexed(dayEvents, key = { _, e -> e.id }) { i, e ->
+                    if (i > 0) HorizontalDivider(color = PgColors.Divider)
+                    LogRow(e, onClick = { onOpen(e) })
+                }
             }
         }
     }

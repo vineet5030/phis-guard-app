@@ -8,6 +8,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -28,24 +32,31 @@ fun WrongVerdictRow(
     onUndo: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Shown once after Undo, so the user sees the answer really was removed.
+    var justUndone by remember { mutableStateOf(false) }
     Column(modifier) {
         Text("Wrong verdict?", style = PgType.Subtitle)
         if (answer == null) {
             val (label, value) = if (tier == RiskTier.ALLOW) "It's a scam" to UserVerdict.ACTUALLY_SCAM
             else "It's actually safe" to UserVerdict.ACTUALLY_SAFE
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 6.dp)) {
-                OutlinedButton(onClick = { onAnswer(value) }) { Text(label, color = PgColors.TextPrimary) }
+                OutlinedButton(onClick = { justUndone = false; onAnswer(value) }) { Text(label, color = PgColors.TextPrimary) }
             }
-            Text("Your answer stays on this phone and helps tune detection later.", style = PgType.Caption, modifier = Modifier.padding(top = 4.dp))
+            Text(
+                if (justUndone) "Answer removed. The original verdict stands."
+                else "Your answer is saved on this phone only. It doesn't change the score or block anything by itself.",
+                style = PgType.Caption.copy(color = if (justUndone) PgColors.Teal else PgColors.TextMuted),
+                modifier = Modifier.padding(top = 4.dp),
+            )
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (answer == UserVerdict.ACTUALLY_SCAM) "You marked this as a scam. Saved on this phone only."
-                    else "You marked this as safe. Saved on this phone only.",
+                    (if (answer == UserVerdict.ACTUALLY_SCAM) "✓ Saved: you marked this as a scam." else "✓ Saved: you marked this as safe.") +
+                        " Kept on this phone after restart.",
                     style = PgType.Body.copy(color = PgColors.Teal),
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = onUndo) { Text("Undo", color = PgColors.Green) }
+                TextButton(onClick = { justUndone = true; onUndo() }) { Text("Undo", color = PgColors.Green) }
             }
         }
     }

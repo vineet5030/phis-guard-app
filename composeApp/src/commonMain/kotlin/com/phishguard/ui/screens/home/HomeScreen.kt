@@ -74,7 +74,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
         ) {
             item { HeroStatusCard(fullyProtected, blocked, coverage, animate = animate, preview = preview) }
-            item { SectionHeader(Strings.CoreUnits, suffix = "(${units.size} ${Strings.Units})") }
+            item { SectionHeader(Strings.CoreUnits) }
             items(units.indices.toList(), key = { units[it].number }) { i ->
                 HomeUnitCard(units[i], toggles[i], onViewHistory = { onOpenLogs(channels[i]) })
             }

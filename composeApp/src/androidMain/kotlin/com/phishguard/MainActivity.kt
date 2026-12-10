@@ -11,6 +11,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,8 @@ import com.phishguard.core.Alerts
 import com.phishguard.core.AndroidClock
 import com.phishguard.core.PermissionStatus
 import com.phishguard.core.PlatformActions
+import com.phishguard.core.QrResult
+import com.phishguard.features.links.QrImageReader
 import com.phishguard.core.hasPermission
 import com.phishguard.ui.PhishGuardApp
 
@@ -33,6 +36,14 @@ class MainActivity : ComponentActivity(), PlatformActions {
 
     private val roleRequest = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { refresh() }
     private val permissionRequest = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { refresh() }
+
+    // QR from a picture: Android's photo picker needs no storage or camera permission.
+    private var qrCallback: ((QrResult) -> Unit)? = null
+    private val qrPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        val callback = qrCallback ?: return@registerForActivityResult
+        qrCallback = null
+        callback(if (uri == null) QrResult.Cancelled else QrImageReader.read(this, uri))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,4 +97,11 @@ class MainActivity : ComponentActivity(), PlatformActions {
     }
 
     override fun timeLabel(): String = AndroidClock.label()
+
+    override val supportsQr = true
+
+    override fun pickQrImage(onResult: (QrResult) -> Unit) {
+        qrCallback = onResult
+        qrPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
 }

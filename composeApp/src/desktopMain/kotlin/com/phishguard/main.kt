@@ -11,7 +11,11 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.phishguard.core.PermissionStatus
 import com.phishguard.core.PlatformActions
+import com.phishguard.core.QrResult
+import com.phishguard.features.links.QrFilePicker
 import com.phishguard.data.demo.DemoData
+import com.phishguard.data.storage.FileStore
+import com.phishguard.data.storage.LocalData
 import com.phishguard.ui.PhishGuardApp
 import java.awt.GraphicsEnvironment
 import java.time.LocalTime
@@ -27,6 +31,9 @@ private object DesktopPreview : PlatformActions {
     override fun requestSmsAccess() {}
     override fun openNotificationAccess() {}
     override fun timeLabel(): String = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))
+    // Reading a QR from a picture file works on a PC too (same decoder as the phone).
+    override val supportsQr = true
+    override fun pickQrImage(onResult: (QrResult) -> Unit) = onResult(QrFilePicker.pickAndRead())
 }
 
 /** A typical Android phone screen in dp (Pixel 8 / Galaxy S-class): 412 × 915. */
@@ -34,7 +41,11 @@ private const val PHONE_WIDTH = 412
 private const val PHONE_HEIGHT = 915
 
 fun main() {
-    DemoData.load()
+    // Load what earlier runs saved (settings, lists, feedback, log). Samples are added
+    // only on the very first start; after that use Settings → Load / Reset Demo Data.
+    // Nothing you saved is cleared.
+    LocalData.install(FileStore())
+    if (LocalData.isFirstRun) DemoData.load()
     application { PreviewWindow() }
 }
 

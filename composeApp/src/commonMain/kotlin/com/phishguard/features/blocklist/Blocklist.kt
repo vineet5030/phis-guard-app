@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.update
  * Lookups are hash-set reads (well under a microsecond).
  * StateFlow keeps it safe when the call service and the UI touch it at the same time.
  *
- * Note: held in memory for v0.1. Saving to the phone's storage comes next (see docs/ROADMAP.md).
+ * Saved on the device by [com.phishguard.data.storage.LocalData]; kept until the user removes them.
  */
 object Blocklist {
 
@@ -22,6 +22,15 @@ object Blocklist {
     val blockedNumbers: StateFlow<Set<String>> = _blockedNumbers
     val trustedNumbers: StateFlow<Set<String>> = _trustedNumbers
     val blockedDomains: StateFlow<Set<String>> = _blockedDomains
+    val reports: StateFlow<Map<String, Int>> = _reports
+
+    /** Puts back lists saved by an earlier run (called once at start-up). */
+    fun restore(blocked: Set<String>, trusted: Set<String>, domains: Set<String>, reports: Map<String, Int>) {
+        _blockedNumbers.update { it + blocked }
+        _trustedNumbers.update { (it + trusted) - _blockedNumbers.value }
+        _blockedDomains.update { it + domains }
+        _reports.update { reports + it }
+    }
 
     /** "+91 98765-43210" and "098765 43210" both become "9876543210". */
     fun normalizeNumber(raw: String): String {

@@ -39,6 +39,17 @@ object UrlAnalyzer {
     fun isShortener(host: String): Boolean =
         host in shorteners || BrandRegistry.registrableDomain(host) in shorteners
 
+    /**
+     * The scheme exactly as written: "http", "https", or null when the link has none
+     * (e.g. "bit.ly/3xYz"). Never upgrades http to https.
+     */
+    fun schemeOf(url: String): String? {
+        val s = url.trim()
+        val i = s.indexOf("://")
+        if (i <= 0) return null
+        return s.substring(0, i).lowercase()
+    }
+
     /** "https://user@evil.xyz:8080/a?b" -> "evil.xyz". */
     fun hostOf(url: String): String {
         var s = url.trim().lowercase()

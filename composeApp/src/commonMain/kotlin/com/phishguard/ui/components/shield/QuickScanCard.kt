@@ -11,6 +11,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
@@ -37,6 +40,10 @@ fun QuickScanCard(
     samples: Map<String, String>,
     onScan: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Null hides the QR button (platform can't read QR codes). */
+    onQr: (() -> Unit)? = null,
+    /** Short result line under the buttons, e.g. "No QR code found in that picture". */
+    note: String? = null,
 ) {
     GlassCard(modifier, tint = PgColors.Cyan) {
         Text(Strings.QuickScan, style = PgType.Section.copy(color = PgColors.TextPrimary))
@@ -71,10 +78,11 @@ fun QuickScanCard(
             ),
         )
         Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         Button(
             onClick = onScan,
             enabled = input.isNotBlank(),
-            modifier = Modifier.fillMaxWidth().height(48.dp),
+            modifier = Modifier.weight(1f).height(48.dp),
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = PgColors.Cyan,
@@ -87,5 +95,19 @@ fun QuickScanCard(
             Spacer(Modifier.padding(4.dp))
             Text(Strings.ScanNow, style = PgType.Subtitle.copy(color = LocalContentColor.current))
         }
+        if (onQr != null) {
+            OutlinedButton(
+                onClick = onQr,
+                modifier = Modifier.height(48.dp),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, PgColors.Cyan.copy(alpha = 0.6f)),
+            ) {
+                Icon(Icons.Outlined.QrCodeScanner, null, tint = PgColors.Cyan)
+                Spacer(Modifier.padding(3.dp))
+                Text("QR", style = PgType.Subtitle.copy(color = PgColors.Cyan))
+            }
+        }
+        }
+        if (note != null) Text(note, style = PgType.Caption, modifier = Modifier.padding(top = 6.dp))
     }
 }

@@ -18,6 +18,25 @@ interface PlatformActions {
 
     /** Current time as "HH:mm" for new log entries. */
     fun timeLabel(): String
+
+    /** Can this device read a QR code from a picture? */
+    val supportsQr: Boolean get() = false
+
+    /**
+     * Lets the user pick a picture (photo or screenshot of a QR code) and reads the
+     * code in it, on the device. Needs no camera or storage permission on Android.
+     */
+    fun pickQrImage(onResult: (QrResult) -> Unit) {
+        onResult(QrResult.Failed("QR reading isn't available here"))
+    }
+}
+
+/** What reading a QR code from a picture gave. */
+sealed interface QrResult {
+    data class Found(val text: String) : QrResult
+    data object NoCode : QrResult
+    data object Cancelled : QrResult
+    data class Failed(val why: String) : QrResult
 }
 
 data class PermissionStatus(
