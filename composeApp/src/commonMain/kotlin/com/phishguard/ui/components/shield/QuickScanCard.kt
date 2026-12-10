@@ -16,6 +16,7 @@ import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -75,11 +76,16 @@ fun QuickScanCard(
             enabled = input.isNotBlank(),
             modifier = Modifier.fillMaxWidth().height(48.dp),
             shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = PgColors.Cyan, contentColor = PgColors.OnAccent),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = PgColors.Cyan,
+                contentColor = PgColors.OnAccent,
+                disabledContainerColor = PgColors.SurfaceHigh,
+                disabledContentColor = PgColors.TextSecondary,
+            ),
         ) {
             Icon(Icons.Outlined.DocumentScanner, null)
             Spacer(Modifier.padding(4.dp))
-            Text(Strings.ScanNow, style = PgType.Subtitle.copy(color = PgColors.OnAccent))
+            Text(Strings.ScanNow, style = PgType.Subtitle.copy(color = LocalContentColor.current))
         }
     }
 }
