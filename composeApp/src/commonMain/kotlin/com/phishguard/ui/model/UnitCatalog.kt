@@ -31,7 +31,7 @@ object UnitCatalog {
     private fun onOff(on: Boolean) = if (on) "On" else "Off"
     private fun live(on: Boolean) = if (on) "Live" else "Off"
 
-    /** The 4 big cards on Home. */
+    /** The 4 big cards on Home. "Caught" = blocked + warned, same as everywhere else. */
     fun homeUnits(settings: Settings, events: List<ThreatEvent>, preview: Boolean = false): List<ProtectionUnit> {
         fun shown(on: Boolean) = if (preview && on) "Simulated" else live(on)
         return listOf(
@@ -45,7 +45,7 @@ object UnitCatalog {
             toggleLabel = "Auto-Block Spam Calls",
             enabled = settings.callProtection,
             stats = listOf(
-                "Spam Blocked" to "${events.stopped(Channel.CALL)}",
+                "Caught" to "${events.stopped(Channel.CALL)}",
                 "Checked" to "${events.checked(Channel.CALL)}",
                 "Auto-Drop" to onOff(settings.autoRejectCalls),
             ),
@@ -61,7 +61,7 @@ object UnitCatalog {
             toggleLabel = "Filter Spam Texts & Fraud",
             enabled = settings.smsProtection,
             stats = listOf(
-                "Spam Blocked" to "${events.stopped(Channel.SMS)}",
+                "Caught" to "${events.stopped(Channel.SMS)}",
                 "Fraud Detection" to shown(settings.smsProtection),
                 "OTP Guard" to onOff(settings.otpGuard),
             ),
@@ -77,7 +77,7 @@ object UnitCatalog {
             toggleLabel = "Scan Web Links & URLs",
             enabled = settings.linkProtection,
             stats = listOf(
-                "Threats Blocked" to "${events.stopped(Channel.LINK)}",
+                "Caught" to "${events.stopped(Channel.LINK)}",
                 "Safe Browsing" to if (!settings.linkProtection) "Off" else if (preview) "Simulated" else "Active",
                 "Anti-Scam" to shown(settings.linkProtection),
             ),
@@ -93,7 +93,7 @@ object UnitCatalog {
             toggleLabel = "Email Protection & Filters",
             enabled = settings.emailProtection,
             stats = listOf(
-                "Spam Filtered" to "${events.stopped(Channel.EMAIL)}",
+                "Caught" to "${events.stopped(Channel.EMAIL)}",
                 "Checked" to "${events.checked(Channel.EMAIL)}",
                 "Live Screening" to if (!settings.emailProtection) "Off" else if (preview) "Simulated" else "Active",
             ),
@@ -112,7 +112,7 @@ object UnitCatalog {
         ProtectionUnit(1, "CALL BLOCKER", "Live Caller ID & Spam Shield", Icons.AutoMirrored.Outlined.PhoneCallback, PgColors.Green,
             if (settings.callProtection) "Active" else "Paused"),
         ProtectionUnit(2, "SMS FILTER", "AI Phishing & Fraud Screening", Icons.Outlined.Sms, PgColors.Cyan,
-            "${events.stopped(Channel.SMS)} Blocked"),
+            "${events.stopped(Channel.SMS)} Caught"),
         ProtectionUnit(3, "ROBOCALL KILL", "Smart Audio Voice Intercept", Icons.Outlined.PhoneDisabled, PgColors.Orange,
             "${events.count { it.channel == Channel.CALL && it.verdict.tier == RiskTier.BLOCK }} Blocked"),
         ProtectionUnit(4, "EMAIL SHIELD", "Inbox Phishing & Spam Filter", Icons.Outlined.MarkEmailUnread, PgColors.Blue,

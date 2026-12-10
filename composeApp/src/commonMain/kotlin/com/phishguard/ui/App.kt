@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -53,6 +57,9 @@ fun PhishGuardApp(
         var tab by rememberSaveable { mutableStateOf(startTab) }
         var logFilter by remember { mutableStateOf(LogFilter.ALL) }
         var openEvent by remember { mutableStateOf<ThreatEvent?>(null) }
+        val snackbar = remember { SnackbarHostState() }
+        val scope = rememberCoroutineScope()
+        val showMessage: (String) -> Unit = { msg -> scope.launch { snackbar.showSnackbar(msg) } }
 
         val fullyProtected = permissions.callScreening && permissions.sms &&
             settings.callProtection && settings.smsProtection
@@ -65,6 +72,7 @@ fun PhishGuardApp(
                 containerColor = Color.Transparent,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 bottomBar = { PgBottomBar(tab, { tab = it }) },
+                snackbarHost = { SnackbarHost(snackbar) },
             ) { padding ->
                 val pad = PaddingValues(bottom = padding.calculateBottomPadding())
                 Box(Modifier.fillMaxSize()) {
@@ -81,7 +89,7 @@ fun PhishGuardApp(
                         Tab.LOGS -> LogsScreen(events, logFilter, { logFilter = it }, { openEvent = it }, pad)
                         Tab.SHIELD -> ShieldScreen(settings, events, blocked.size, trusted.size, platform, pad)
                         Tab.SETTINGS -> SettingsScreen(
-                            settings, permissions, platform, blocked, trusted, fullyProtected, pad,
+                            settings, permissions, platform, blocked, trusted, fullyProtected, pad, showMessage,
                         )
                     }
                 }
@@ -95,10 +103,12 @@ fun PhishGuardApp(
                 onBlock = {
                     Blocklist.blockNumber(event.source)
                     openEvent = null
+                    showMessage("${event.source} added to Blocked Numbers")
                 },
                 onNotSpam = {
                     Blocklist.trustNumber(event.source)
                     openEvent = null
+                    showMessage("${event.source} added to Trusted Whitelist")
                 },
             )
         }

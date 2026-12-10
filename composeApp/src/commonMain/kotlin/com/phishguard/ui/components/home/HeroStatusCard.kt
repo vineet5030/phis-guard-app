@@ -23,7 +23,7 @@ import com.phishguard.ui.theme.PgType
 @Composable
 fun HeroStatusCard(
     secured: Boolean,
-    threatsBlocked: Int,
+    threatsCaught: Int,
     coveragePercent: Int,
     modifier: Modifier = Modifier,
     animate: Boolean = true,
@@ -49,7 +49,7 @@ fun HeroStatusCard(
         }
         HorizontalDivider(color = PgColors.Divider, modifier = Modifier.padding(horizontal = 20.dp))
         DotLine(
-            listOf(Strings.ThreatsBlocked to "$threatsBlocked", Strings.LiveCoverage to if (preview) Strings.Simulated else "$coveragePercent%"),
+            listOf(Strings.ThreatsCaught to "$threatsCaught", Strings.LiveCoverage to if (preview) Strings.Simulated else "$coveragePercent%"),
             center = true,
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 12.dp),
         )

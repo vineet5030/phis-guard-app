@@ -24,6 +24,7 @@ import com.phishguard.ui.components.common.SectionHeader
 import com.phishguard.ui.components.home.HeroStatusCard
 import com.phishguard.ui.components.home.HomeUnitCard
 import com.phishguard.ui.components.topbar.AppTopBar
+import com.phishguard.ui.model.ThreatCounts
 import com.phishguard.ui.model.UnitCatalog
 import com.phishguard.ui.strings.Strings
 import com.phishguard.ui.theme.Dimens
@@ -42,7 +43,7 @@ fun HomeScreen(
     preview: Boolean = false,
 ) {
     val units = UnitCatalog.homeUnits(settings, events, preview)
-    val blocked = events.count { it.verdict.tier != RiskTier.ALLOW }
+    val blocked = ThreatCounts.of(events).caught
     val coverage = units.count { it.enabled } * 100 / units.size
     val toggles: List<(Boolean) -> Unit> = listOf(
         { v -> ProtectionSettings.update { it.copy(callProtection = v) } },

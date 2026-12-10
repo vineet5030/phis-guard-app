@@ -30,6 +30,7 @@ import com.phishguard.ui.components.shield.QuickScanCard
 import com.phishguard.ui.components.shield.UnitTile
 import com.phishguard.ui.components.topbar.AppTopBar
 import com.phishguard.ui.components.verdict.VerdictPanel
+import com.phishguard.ui.model.ThreatCounts
 import com.phishguard.ui.model.UnitCatalog
 import com.phishguard.ui.strings.Strings
 import com.phishguard.ui.theme.Dimens
@@ -55,8 +56,7 @@ fun ShieldScreen(
     var input by rememberSaveable { mutableStateOf("") }
     var result by remember { mutableStateOf<Verdict?>(null) }
     val units = UnitCatalog.shieldUnits(settings, events, blockedNumbers, trustedNumbers)
-    val risky = events.filter { it.verdict.tier != RiskTier.ALLOW }
-    val blockRate = if (risky.isEmpty()) 100.0 else risky.count { it.verdict.tier == RiskTier.BLOCK } * 100.0 / risky.size
+    val counts = ThreatCounts.of(events)
 
     fun scan() {
         if (input.isBlank()) return
@@ -79,7 +79,7 @@ fun ShieldScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item(span = { GridItemSpan(3) }) {
-                DefenseSummaryCard(blockRate, risky.size, events.size)
+                DefenseSummaryCard(counts, platform.isPreview)
             }
             item(span = { GridItemSpan(3) }) {
                 QuickScanCard(input, { input = it; result = null }, samples, ::scan)

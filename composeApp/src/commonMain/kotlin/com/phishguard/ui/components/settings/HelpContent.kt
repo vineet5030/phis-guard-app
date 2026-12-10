@@ -8,6 +8,8 @@ import com.phishguard.ui.model.RiskWording
 @Composable
 fun HelpContent() {
     InfoParagraph("How PhishGuard decides", "Every call, SMS, email and link gets a risk score from 0 to 100%, worked out on this phone in a few milliseconds, with no internet. ${RiskWording.legend()}.")
+    InfoParagraph("Same lines for every type", "Calls, SMS, emails and links all use these same score lines. What differs is the evidence each type looks at (caller ID and country codes for calls, scam phrases and links for SMS, sender checks for email).")
+    InfoParagraph("The numbers on each screen", "Checked = everything looked at. Threats caught = blocked + warned. Auto-blocked % (Shield) = blocked ÷ threats caught.")
     InfoParagraph("Low risk · allowed", "Some warning signs were found but not enough to warn you. The item is let through and you can still block it from Logs.")
     InfoParagraph("Block or trust a sender", "Open any entry in Logs and tap Block sender or Not spam. Manage both lists here under Blocking Preferences.")
     InfoParagraph("Check something yourself", "Shield tab → Quick Scan: paste an SMS, a link or a phone number.")

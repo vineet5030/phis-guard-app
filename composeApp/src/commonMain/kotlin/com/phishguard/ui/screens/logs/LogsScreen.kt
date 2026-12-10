@@ -37,6 +37,7 @@ import com.phishguard.ui.components.logs.LogSummaryStrip
 import com.phishguard.ui.components.topbar.AppTopBar
 import com.phishguard.ui.model.LogFilter
 import com.phishguard.ui.model.RiskFilter
+import com.phishguard.ui.model.ThreatCounts
 import com.phishguard.ui.strings.Strings
 import com.phishguard.ui.theme.Dimens
 import com.phishguard.ui.theme.PgColors
@@ -84,10 +85,7 @@ fun LogsScreen(
                     colors = AssistChipDefaults.assistChipColors(labelColor = PgColors.Green),
                 )
             }
-            LogSummaryStrip(
-                blocked = events.count { it.verdict.tier == RiskTier.BLOCK },
-                warned = events.count { it.verdict.tier == RiskTier.WARN },
-            )
+            LogSummaryStrip(ThreatCounts.of(events))
         }
         LazyColumn(
             contentPadding = PaddingValues(
@@ -98,7 +96,17 @@ fun LogsScreen(
         ) {
             item { DayHeader(Strings.Today) }
             if (shown.isEmpty()) {
-                item { EmptyMessage(if (events.isEmpty()) Strings.EmptyLogs else Strings.NoMatch) }
+                item {
+                    val inCategory = events.count { filter.channel == null || it.channel == filter.channel }
+                    EmptyMessage(
+                        when {
+                            events.isEmpty() -> Strings.EmptyLogs
+                            inCategory == 0 -> "No ${filter.label} activity yet. Nothing in this category has been checked."
+                            query.isNotBlank() -> Strings.NoMatch
+                            else -> "No ${risk.label.lowercase()} items in ${filter.label}."
+                        },
+                    )
+                }
             }
             itemsIndexed(shown, key = { _, e -> e.id }) { i, e ->
                 if (i > 0) HorizontalDivider(color = PgColors.Divider)

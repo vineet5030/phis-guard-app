@@ -23,7 +23,9 @@ import androidx.compose.material.icons.outlined.Password
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonDefaults
@@ -67,6 +69,7 @@ fun SettingsScreen(
     trustedNumbers: Set<String>,
     fullyProtected: Boolean,
     contentPadding: PaddingValues,
+    showMessage: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     fun set(change: (Settings) -> Settings) = ProtectionSettings.update(change)
@@ -125,13 +128,13 @@ fun SettingsScreen(
             }
             item {
                 SettingsGroup(Strings.SectionSystem, rows = listOf(
-                    { SettingsRow(Icons.Outlined.Science, Strings.LoadDemo, Strings.LoadDemoDesc, RowEnd.Chevron, onClick = { DemoData.load() }) },
+                    { SettingsRow(Icons.Outlined.Science, Strings.LoadDemo, Strings.LoadDemoDesc, RowEnd.Chevron, onClick = { DemoData.load(); showMessage("${Strings.DemoLoaded} (${ThreatLog.events.value.size} items)") }) },
                     { SettingsRow(Icons.Outlined.Info, Strings.About, Strings.AboutDesc, RowEnd.Chevron, onClick = { sheet = SettingsSheet.ABOUT }) },
                 ))
             }
             item {
                 OutlinedButton(
-                    onClick = { ThreatLog.clear() },
+                    onClick = { sheet = SettingsSheet.CLEAR },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                     shape = RoundedCornerShape(Dimens.CardRadius),
                     border = BorderStroke(1.dp, PgColors.Outline),
@@ -149,14 +152,26 @@ fun SettingsScreen(
         SettingsSheet.ABOUT -> InfoSheet(Strings.About, { sheet = null }) { AboutContent(platform.name) }
         SettingsSheet.TRUSTED -> NumberListSheet(
             Strings.TrustedTitle, trustedNumbers, "No trusted numbers yet. Tap Not spam on a log entry to add one.",
-            onRemove = Blocklist::untrustNumber, onDismiss = { sheet = null },
+            onRemove = { Blocklist.untrustNumber(it); showMessage("$it removed from Trusted Whitelist") }, onDismiss = { sheet = null },
         )
         SettingsSheet.BLOCKED -> NumberListSheet(
             Strings.BlockedTitle, blockedNumbers, "No blocked numbers yet. Tap Block sender on a log entry to add one.",
-            onRemove = Blocklist::unblockNumber, onDismiss = { sheet = null },
+            onRemove = { Blocklist.unblockNumber(it); showMessage("$it unblocked") }, onDismiss = { sheet = null },
+        )
+        SettingsSheet.CLEAR -> AlertDialog(
+            onDismissRequest = { sheet = null },
+            containerColor = PgColors.Surface,
+            title = { Text(Strings.ClearConfirmTitle, style = PgType.Title) },
+            text = { Text(Strings.ClearConfirmBody, style = PgType.Body) },
+            confirmButton = {
+                TextButton(onClick = { ThreatLog.clear(); sheet = null; showMessage(Strings.ActivityCleared) }) {
+                    Text(Strings.Clear, color = PgColors.Danger)
+                }
+            },
+            dismissButton = { TextButton(onClick = { sheet = null }) { Text(Strings.Cancel, color = PgColors.TextPrimary) } },
         )
         null -> {}
     }
 }
 
-private enum class SettingsSheet { HELP, ABOUT, TRUSTED, BLOCKED }
+private enum class SettingsSheet { HELP, ABOUT, TRUSTED, BLOCKED, CLEAR }
