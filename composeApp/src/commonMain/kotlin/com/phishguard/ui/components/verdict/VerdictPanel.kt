@@ -31,11 +31,12 @@ fun VerdictPanel(verdict: Verdict, modifier: Modifier = Modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             GlowIcon(style.icon, c, size = 46.dp, circle = true)
             Spacer(Modifier.width(12.dp))
+            // Title and badge stacked, so the verdict word never breaks mid-word on large fonts.
             Column(Modifier.weight(1f)) {
                 Text(RiskWording.title(verdict), style = PgType.Title.copy(color = c))
+                NeonPill(style.badge, c, Modifier.padding(vertical = 3.dp))
                 Text("${Strings.DecidedIn} ${formatMicros(verdict.elapsedMicros)}", style = PgType.Caption)
             }
-            NeonPill(style.badge, c)
         }
         Spacer(Modifier.height(14.dp))
         ScoreMeter(verdict.score, verdict.tier, color = c)
