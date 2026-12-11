@@ -10,7 +10,7 @@ import kotlin.math.sqrt
 
 /**
  * PhishGuard's AI text model: a logistic-regression classifier trained in Python
- * (ml/train_text_model.py) on 5,702 labelled messages, run here on the phone with no
+ * (ml/train_text_model.py) on 5,700 labelled messages, run here on the phone with no
  * internet. Given SMS / WhatsApp / email text it returns the probability that it's spam.
  *
  * The features are the same as in training, step for step: ASCII lower-case, digits → 0,

@@ -13,7 +13,7 @@ inside PhishGuard's score, next to the built-in rules.
   (`composeApp/.../scoring/TextModelWeights.kt`, generated). `TextModelTest` checks that the
   Kotlin code gives the same probabilities as Python (difference < 0.0001).
 
-## Data (5,702 labelled messages)
+## Data (5,700 labelled messages)
 | Source | Spam | Normal | Notes |
 |---|---|---|---|
 | SMS Spam Collection (Almeida & Hidalgo, public, UCI) | 747 | 4,827 | `data/sms_spam_collection.tsv` |
