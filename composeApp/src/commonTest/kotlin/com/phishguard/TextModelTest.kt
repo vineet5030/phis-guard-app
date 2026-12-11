@@ -44,7 +44,7 @@ class TextModelTest {
         val s = TextModel.signal("WINNER!! You have been selected to receive a cash prize. Call now to claim")!!
         assertTrue(s.weight <= 4.5)
         val n = TextModel.signal("ok see you at 5")!!
-        assertTrue(n.weight >= -1.0)
+        assertTrue(n.weight >= -0.5)
         // the full engine still gives a normal chat message a safe verdict
         val v = PhishGuardEngine.checkSms(SmsInfo(sender = "+919812345678", body = "ok see you at 5"))
         assertEquals(RiskTier.ALLOW, v.tier)
