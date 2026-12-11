@@ -16,8 +16,8 @@ Before you run it:
      300 entries, so this script stops at --max numbers (default 250) per run.
 
 Usage (Windows):
-  py tools\\phishguard_scan.py numbers.txt
-  py tools\\phishguard_scan.py numbers.csv --out scans --also-phone --delay 1.5
+  python tools\\phishguard_scan.py numbers.txt
+  python tools\\phishguard_scan.py numbers.csv --out scans --also-phone --delay 1.5
 
 numbers.txt: one number per line. numbers.csv: the number in the first column
 (a header row is skipped). Spaces and dashes are removed; + and digits are kept.

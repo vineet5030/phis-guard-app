@@ -12,3 +12,4 @@ design-log/.code-backlog.md
 design-log/.precompact-snapshot.md
 .claude-designlog-hooks.log
 scans/
+__pycache__/
