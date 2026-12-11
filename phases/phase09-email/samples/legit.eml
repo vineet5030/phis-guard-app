@@ -1,0 +1,9 @@
+From: "Project Team" <team@example.org>
+To: student@example.org
+Subject: Meeting moved to 4 pm
+Authentication-Results: mx.example.org; spf=pass smtp.mailfrom=example.org; dkim=pass header.d=example.org; dmarc=pass header.from=example.org
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi, the project meeting is moved to 4 pm tomorrow in room 12. Please bring the printed report.
+Thanks

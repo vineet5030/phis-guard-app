@@ -1,0 +1,21 @@
+From: "SBI Security Team" <alerts@sbi-secure-kyc.xyz>
+Reply-To: help@verify-desk.top
+To: customer@example.com
+Subject: Urgent: your account is locked
+Authentication-Results: mx.example.com; spf=fail smtp.mailfrom=sbi-secure-kyc.xyz; dkim=none; dmarc=fail header.from=sbi-secure-kyc.xyz
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b1"
+
+--b1
+Content-Type: text/html; charset=utf-8
+
+<p>Dear customer, your account is locked due to unusual activity.</p>
+<p>Verify your password within 24 hours or your account will be blocked:
+<a href="http://sbi-kyc-update.xyz/login">click here</a></p>
+--b1
+Content-Type: application/octet-stream
+Content-Disposition: attachment; filename="KYC_form.apk"
+Content-Transfer-Encoding: base64
+
+UEsDBBQAAAAIAAAAAAAAAAAAAAAAAAAAAAA=
+--b1--

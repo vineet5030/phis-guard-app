@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhishGuard AI: download</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="logo" aria-hidden="true">🛡️</div>
+      <h1>PhishGuard AI</h1>
+      <p class="tag">Stops scam calls and phishing messages on your phone, offline, in under 10 ms.</p>
+    </header>
+
+    <section class="card">
+      <a class="button" href="PhishGuard-AI.apk" download>Download the app (APK)</a>
+      <p class="small">Version <b id="version">0.6.0</b> · Android 10 or newer · <span id="size">about 60 MB</span></p>
+      <h2>Check the file is genuine</h2>
+      <p>This SHA-256 fingerprint must match the file you downloaded:</p>
+      <code id="sha">PASTE_SHA256_HERE</code>
+      <details>
+        <summary>How to check</summary>
+        <p><b>Windows:</b> <code>certutil -hashfile PhishGuard-AI.apk SHA256</code></p>
+        <p><b>Mac / Linux:</b> <code>shasum -a 256 PhishGuard-AI.apk</code></p>
+        <p><b>Android:</b> use any "hash checker" app, choose SHA-256.</p>
+      </details>
+    </section>
+
+    <section class="grid">
+      <div class="card"><h3>📞 Calls</h3><p>Checked before they ring: your block list, contacts, a local spam list and an AI number model.</p></div>
+      <div class="card"><h3>💬 SMS & WhatsApp</h3><p>Scam messages in English, Hindi and Hinglish get a warning with the reason.</p></div>
+      <div class="card"><h3>🔗 Links</h3><p>Fake bank sites, short links and unsafe http pages are flagged.</p></div>
+      <div class="card"><h3>🔒 Private</h3><p>Everything runs on your phone. Contacts and messages never leave it.</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Install in 4 steps</h2>
+      <ol>
+        <li>Download the APK and open it. Allow "Install unknown apps" for your browser when asked.</li>
+        <li>Open PhishGuard AI and follow the setup: call screening, contacts, SMS and notification access.</li>
+        <li>On Android 13+, if a permission is greyed out: Settings › Apps › PhishGuard AI › ⋮ › Allow restricted settings.</li>
+        <li>Turn off battery optimisation for PhishGuard (and allow autostart on vivo, Xiaomi, Realme).</li>
+      </ol>
+    </section>
+    <footer class="small">No Truecaller or scraped data is used. Made for the state-level innovation competition.</footer>
+  </main>
+</body>
+</html>
