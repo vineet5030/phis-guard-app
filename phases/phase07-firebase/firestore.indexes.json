@@ -1,0 +1,3 @@
+{ "indexes": [ { "collectionGroup": "shared_scores", "queryScope": "COLLECTION",
+    "fields": [ { "fieldPath": "updated_at", "order": "ASCENDING" }, { "fieldPath": "score", "order": "ASCENDING" } ] } ],
+  "fieldOverrides": [] }

@@ -1,0 +1,38 @@
+rules_version = '2';
+// PhishGuard AI: Firestore security rules (phase 7).
+// - Anonymous users may CREATE reports that match the schema exactly. They can never read,
+//   change or delete any report (not even their own).
+// - Everyone signed in (anonymously) may READ the aggregated shared scam list and public stats.
+// - Only the server (Cloud Function, admin SDK) writes the aggregated collections.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function validReport(d) {
+      return d.keys().hasOnly(['type', 'channel', 'scam_type', 'language', 'region', 'timestamp', 'number_hash', 'prefix'])
+        && d.keys().hasAll(['type', 'channel', 'timestamp'])
+        && d.type in ['spam', 'not_spam']
+        && d.channel in ['call', 'sms', 'whatsapp', 'email', 'link']
+        && (!('scam_type' in d) || (d.scam_type is string && d.scam_type.size() <= 40))
+        && (!('language' in d) || d.language in ['en', 'hi', 'hinglish', 'other'])
+        && (!('region' in d) || (d.region is string && d.region.size() <= 60))       // city or district only
+        && (!('number_hash' in d) || (d.number_hash is string && d.number_hash.matches('^[0-9a-f]{32}$')))
+        && (!('prefix' in d) || (d.prefix is string && d.prefix.size() <= 5))
+        && d.timestamp == request.time;
+    }
+
+    match /reports/{id} {
+      allow create: if request.auth != null && validReport(request.resource.data);
+      allow read, update, delete: if false;
+    }
+
+    // Written only by the aggregate function; readable by every app install
+    match /shared_scores/{numberHash} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    match /public_stats/{doc} {
+      allow read: if true;              // the dashboard shows counts only, no numbers
+      allow write: if false;
+    }
+  }
+}
