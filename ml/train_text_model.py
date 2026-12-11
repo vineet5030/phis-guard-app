@@ -108,6 +108,9 @@ def metrics(y, p, thr=0.5):
                 roc_auc=round(roc_auc_score(y, p), 4) if len(set(y)) > 1 else None, tp=int(tp), fp=int(fp), tn=int(tn), fn=int(fn))
 
 
+TEST_LANGS = None
+
+
 def load_split():
     """The phase 4 split (ml/out/messages_train.csv / messages_test.csv), made by ml/build_dataset.py."""
     import csv
@@ -117,14 +120,17 @@ def load_split():
         if not os.path.exists(path):
             return None
         with open(path, encoding="utf-8") as f:
-            out[part] = [(r["text"], 1 if r["label"] == "phishing" else 0, "uci" if r["source"] == "public_dataset" else "india")
-                         for r in csv.DictReader(f)]
+            rows = list(csv.DictReader(f))
+            out[part] = [(r["text"], 1 if r["label"] == "phishing" else 0, "uci" if r["source"] == "public_dataset" else "india") for r in rows]
+            out[part + "_lang"] = [r["language"] for r in rows]
     return out
 
 
 def main():
     split = load_split()
     if split is not None:   # phase 4 split: grouped by sender/template, duplicates removed, saved before modelling
+        global TEST_LANGS
+        TEST_LANGS = split["test_lang"]
         data = split["train"] + split["test"]
         texts = [d[0] for d in data]; ys = np.array([d[1] for d in data]); src = np.array([d[2] for d in data])
         tr = np.arange(len(split["train"])); te = np.arange(len(split["train"]), len(data))
@@ -163,6 +169,8 @@ def train(texts, ys, src, tr, te, split_name):
         "test_all": metrics(ys[te], p_te),
         "test_uci": metrics(ys[te][src[te] == "uci"], p_te[src[te] == "uci"]),
         "test_india": metrics(ys[te][src[te] == "india"], p_te[src[te] == "india"]),
+        "test_by_language": {lg: metrics(ys[te][np.array(TEST_LANGS) == lg], p_te[np.array(TEST_LANGS) == lg])
+                             for lg in sorted(set(TEST_LANGS))} if TEST_LANGS else {},
         "full_precision_model_test_all": metrics(ys[te], model.predict_proba(X[te])[:, 1]),
     }
     print(json.dumps(report, indent=2))

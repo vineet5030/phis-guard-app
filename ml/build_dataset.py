@@ -129,9 +129,16 @@ def mask_numbers_in_text(text: str) -> str:
     return LONG_DIGITS.sub(lambda m: re.sub(r"\d", "0", m.group(0)) if sum(c.isdigit() for c in m.group(0)) >= 7 else m.group(0), text)
 
 
+SCRIPTS = [("\u0980", "\u09ff", "bn"), ("\u0b80", "\u0bff", "ta"), ("\u0c00", "\u0c7f", "te"), ("\u0a80", "\u0aff", "gu")]
+MARATHI = ("आहे", "तुम्ही", "तुमचे", "तुमचा", "तुमची", "करा", "पाठवा", "उद्या", "आई", "मी ")
+
+
 def language_of(text: str) -> str:
+    for lo, hi, code in SCRIPTS:
+        if any(lo <= c <= hi for c in text):
+            return code
     if any("ऀ" <= c <= "ॿ" for c in text):
-        return "hi"
+        return "mr" if any(w in text for w in MARATHI) else "hi"
     words = set(re.findall(r"[a-z]+", text.lower()))
     return "hinglish" if len(words & HINGLISH) >= 2 else "en"
 
@@ -212,6 +219,7 @@ def load_messages(issues):
     rows = []
     rows += load_tsv(os.path.join(HERE, "data", "sms_spam_collection.tsv"), "public_dataset", {"spam": "phishing", "ham": "legit"})
     rows += load_tsv(os.path.join(HERE, "data", "india_messages.tsv"), "synthetic", {"spam": "phishing", "ham": "legit"})
+    rows += load_tsv(os.path.join(HERE, "data", "indic_messages.tsv"), "synthetic", {"spam": "phishing", "ham": "legit"})
     with open(os.path.join(HERE, "data", "pack", "sample_messages.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
             rows.append(msg_row(r["text"], r["label"], "pack_sample", r["channel"], r["language"], r["scam_type"]))

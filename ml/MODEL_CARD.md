@@ -58,3 +58,30 @@ ignored when a rule found a real warning sign, so it can't hide a scam the rules
   use the block list, contacts, your spam list and rules.
 
 Retrain: `pip install scikit-learn numpy scipy` then `python ml/train_text_model.py`.
+
+## Phase 14: more Indian languages (11 Dec 2026)
+Added `data/indic_messages.tsv`: 76 messages written for this project (tagged `synthetic`) in Hindi,
+Hinglish, Bengali, Tamil, Telugu, Gujarati and Marathi: fake KYC, UPI, lottery fee, "cyber police" arrest,
+electricity cut, job fee, parcel and loan scams, plus OTPs, orders and family messages. The model reads every
+Indian script (letters and vowel signs are kept), so no new code was needed; it was retrained on the phase 4 split.
+
+Held-out test (1,070 messages): accuracy 97.9%, precision 93.7%, recall 90.5%,
+false positives 1.0% (9 of 923).
+
+Per language the test split holds only 1–4 messages, so `ml/eval_languages.py` also runs 5-fold
+cross-validation over the non-English messages (each message scored by a model that never saw it):
+
+| Language | Messages | Accuracy | Recall (scams caught) | False positives |
+|---|---|---|---|---|
+| Bengali | 10 | 60% | 20% | 0% |
+| Gujarati | 8 | 50% | 25% | 25% |
+| Hindi | 26 | 77% | 71% | 17% |
+| Hinglish | 30 | 97% | 94% | 0% |
+| Marathi | 9 | 44% | 20% | 25% |
+| Tamil | 10 | 50% | 20% | 20% |
+| Telugu | 8 | 50% | 25% | 25% |
+
+Honest reading: Hinglish is strong and Hindi is fair. Bengali, Tamil, Telugu, Gujarati and Marathi have only
+8–10 examples each, too few for the AI alone; there the app relies on its rules (links, short deadlines) and
+these languages need a few hundred real, consented examples each. A large model (MuRIL/IndicBERT) would need
+that data too, so it was not trained. Recall in these languages is the main thing to improve next.
