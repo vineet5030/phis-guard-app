@@ -10,7 +10,9 @@ enum class NumberKind(val code: Int, val label: String) {
     /** A score saved from an earlier online lookup (filled by background lookups, phase 6). */
     CACHE(1, "Saved number score"),
     /** Made-up numbers added from Call check speed to measure a 100,000-number list. */
-    TEST(2, "Test list");
+    TEST(2, "Test list"),
+    /** Numbers you reported with "Report spam" on a log entry. Stays on this phone. */
+    REPORTED(3, "Reported by you");
 
     companion object {
         fun of(code: Int) = entries.firstOrNull { it.code == code } ?: COMMUNITY
@@ -47,6 +49,9 @@ interface NumberStore {
     /** Removes every row of one kind; returns how many were removed. */
     fun deleteKind(kind: NumberKind): Int
 
+    /** Removes one number of one kind (used by Undo after "Report spam"). */
+    fun delete(kind: NumberKind, key: String)
+
     /** Remembers unknown numbers to look up online later (background, never on the call path). */
     fun addPending(keys: Collection<String>, atMillis: Long)
 
@@ -76,6 +81,10 @@ class InMemoryNumberStore : NumberStore {
         val before = rows.value.size
         rows.update { old -> old.filterKeys { it.first != kind } }
         return before - rows.value.size
+    }
+
+    override fun delete(kind: NumberKind, key: String) {
+        rows.update { old -> old - (kind to key) }
     }
 
     override fun addPending(keys: Collection<String>, atMillis: Long) {

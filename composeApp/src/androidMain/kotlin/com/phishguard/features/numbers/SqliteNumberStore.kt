@@ -7,7 +7,8 @@ import android.database.sqlite.SQLiteOpenHelper
 
 /**
  * The local spam list on the phone, in SQLite (app-private, removed on uninstall):
- *  - community      numbers reported by other users (+ made-up test numbers, is_test = 1)
+ *  - community      spam numbers; column is_test says where each came from:
+ *                   0 = other users (community sync), 1 = made-up test numbers, 2 = reported by you
  *  - score_cache    scores saved from online lookups
  *  - pending_lookup unknown callers to look up online later
  * Each table's primary key is the normalised number, so SQLite keeps an index on it.
@@ -42,7 +43,7 @@ class SqliteNumberStore(context: Context) :
             while (c.moveToNext()) {
                 out += NumberRecord(
                     key = c.getString(0),
-                    kind = if (c.getInt(4) == 1) NumberKind.TEST else NumberKind.COMMUNITY,
+                    kind = when (c.getInt(4)) { 1 -> NumberKind.TEST; 2 -> NumberKind.REPORTED; else -> NumberKind.COMMUNITY },
                     score = c.getInt(1) / 100.0,
                     reports = c.getInt(2),
                     label = c.getString(3),
@@ -78,7 +79,7 @@ class SqliteNumberStore(context: Context) :
                 } else {
                     community.clearBindings()
                     community.bindString(1, r.key); community.bindLong(2, pct); community.bindLong(3, r.reports.toLong())
-                    community.bindString(4, r.label); community.bindLong(5, if (r.kind == NumberKind.TEST) 1 else 0)
+                    community.bindString(4, r.label); community.bindLong(5, sourceOf(r.kind))
                     community.bindLong(6, r.updatedAt)
                     community.executeInsert()
                 }
@@ -90,10 +91,19 @@ class SqliteNumberStore(context: Context) :
         }
     }
 
-    override fun deleteKind(kind: NumberKind): Int = when (kind) {
-        NumberKind.TEST -> writableDatabase.delete("community", "is_test = 1", null)
-        NumberKind.COMMUNITY -> writableDatabase.delete("community", "is_test = 0", null)
-        NumberKind.CACHE -> writableDatabase.delete("score_cache", null, null)
+    override fun deleteKind(kind: NumberKind): Int =
+        if (kind == NumberKind.CACHE) writableDatabase.delete("score_cache", null, null)
+        else writableDatabase.delete("community", "is_test = ?", arrayOf(sourceOf(kind).toString()))
+
+    override fun delete(kind: NumberKind, key: String) {
+        if (kind == NumberKind.CACHE) writableDatabase.delete("score_cache", "number_key = ?", arrayOf(key))
+        else writableDatabase.delete("community", "number_key = ? AND is_test = ?", arrayOf(key, sourceOf(kind).toString()))
+    }
+
+    private fun sourceOf(kind: NumberKind): Long = when (kind) {
+        NumberKind.TEST -> 1
+        NumberKind.REPORTED -> 2
+        else -> 0
     }
 
     override fun addPending(keys: Collection<String>, atMillis: Long) {

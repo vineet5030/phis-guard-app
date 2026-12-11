@@ -78,7 +78,7 @@ fun CallSpeedContent(notify: (String) -> Unit) {
         StatRow("Numbers in memory", info.inMemory.withCommas())
         StatRow(
             "Where they came from",
-            "Community ${info.community.withCommas()} · saved scores ${info.cached.withCommas()} · test ${info.test.withCommas()}",
+            "Reported by you ${info.reported.withCommas()} · community ${info.community.withCommas()} · saved scores ${info.cached.withCommas()} · test ${info.test.withCommas()}",
         )
         StatRow("Loaded at start-up in", "${info.loadMillis} ms")
         StatRow("Unknown callers to look up online later", info.pending.withCommas())

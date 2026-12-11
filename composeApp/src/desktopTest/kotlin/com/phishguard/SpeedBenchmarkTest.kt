@@ -65,4 +65,34 @@ class SpeedBenchmarkTest {
         assertEquals(1, store.pendingCount())
         NumberLists.installNow(InMemoryNumberStore())
     }
+
+    @Test fun reportSpamPutsTheNumberOnYourListAndUndoRemovesIt() = runBlocking {
+        NumberLists.installNow(InMemoryNumberStore())
+        assertEquals(1, NumberLists.reportSpam("+91 98765 43210"))
+        var hit = NumberLists.lookup("09876543210")!!
+        assertEquals(NumberKind.REPORTED, hit.kind)
+        assertEquals(0.75, hit.score, 0.001)
+
+        val decision = com.phishguard.features.calls.CallPipeline.decide(
+            com.phishguard.features.calls.CallInfo("+919876543210"), { false }, { false }, { false }, autoReject = true,
+            lookup = NumberLists::lookup,
+        )
+        assertEquals(com.phishguard.features.calls.CallStage.LOCAL_LIST, decision.stage)
+        assertEquals(com.phishguard.features.calls.CallAction.WARN, decision.action)
+        assertEquals("You reported this number as spam", decision.verdict.reasons.first())
+
+        assertEquals(2, NumberLists.reportSpam("9876543210"))
+        hit = NumberLists.lookup("9876543210")!!
+        assertEquals(2, hit.reports)
+        assertTrue(hit.score >= 0.85)
+        assertEquals(1, NumberLists.info.value.reported)
+
+        assertNull(NumberLists.reportSpam("VM-HDFCBK"))   // sender names can't be reported as numbers
+
+        NumberLists.setReports("9876543210", 1)            // Undo of the 2nd report
+        assertEquals(1, NumberLists.reportsByYou("9876543210"))
+        NumberLists.setReports("9876543210", 0)            // Undo of the 1st report
+        assertNull(NumberLists.lookup("9876543210"))
+        assertEquals(0, NumberLists.info.value.reported)
+    }
 }

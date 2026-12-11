@@ -31,7 +31,7 @@ import com.phishguard.ui.theme.PgType
 
 /**
  * Android-style bottom sheet that slides up when you tap a log entry:
- * full text, verdict, and Block / Not spam buttons.
+ * full text, verdict, and Not spam / Block sender / Report spam buttons.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,6 +40,7 @@ fun EventDetailSheet(
     onDismiss: () -> Unit,
     onBlock: () -> Unit,
     onNotSpam: () -> Unit,
+    onReportSpam: () -> Unit = {},
 ) {
     val canActOnSender = (event.channel == Channel.CALL || event.channel == Channel.SMS) &&
         event.source.any { it.isDigit() }
@@ -78,6 +79,15 @@ fun EventDetailSheet(
                 } else {
                     OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text(Strings.Close, color = PgColors.TextPrimary) }
                 }
+            }
+            if (canActOnSender) {
+                OutlinedButton(onClick = onReportSpam, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                    Text(Strings.ReportSpam, color = PgColors.Orange)
+                }
+                Text(
+                    "Report spam adds the number to your spam list on this phone (nothing is sent). Its next call rings with a warning; after 2 reports it's rejected if Auto-Drop is on.",
+                    style = PgType.Caption, modifier = Modifier.padding(top = 6.dp),
+                )
             }
             if (!canActOnSender) {
                 Text(Strings.SenderActionsNote, style = PgType.Caption, modifier = Modifier.padding(top = 10.dp))

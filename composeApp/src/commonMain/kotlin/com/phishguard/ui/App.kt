@@ -14,6 +14,7 @@ import com.phishguard.ui.model.LocalPreviewMode
 import com.phishguard.ui.model.Notify
 import com.phishguard.ui.strings.Strings
 import androidx.compose.runtime.rememberCoroutineScope
+import com.phishguard.features.numbers.NumberLists
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -136,6 +137,15 @@ fun PhishGuardApp(
                     notify("${event.source} marked as not spam (calls & SMS)") {
                         Blocklist.untrustNumber(event.source)
                         if (wasBlocked) Blocklist.blockNumber(event.source)
+                    }
+                },
+                onReportSpam = {
+                    val source = event.source
+                    openEvent = null
+                    scope.launch {
+                        val n = NumberLists.reportSpam(source) ?: return@launch
+                        val what = if (n == 1) "next call rings with a warning" else "reported $n times: rejected if Auto-Drop is on"
+                        notify("$source reported as spam: $what") { scope.launch { NumberLists.setReports(source, n - 1) } }
                     }
                 },
             )

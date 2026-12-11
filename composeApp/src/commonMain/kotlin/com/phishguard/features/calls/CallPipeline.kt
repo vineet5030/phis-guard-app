@@ -104,9 +104,10 @@ object CallPipeline {
             else -> RiskTier.ALLOW
         }
         val reason = when (hit.kind) {
-            NumberKind.COMMUNITY -> "On the community spam list" + if (hit.reports > 0) " (${hit.reports} reports)" else ""
+            NumberKind.COMMUNITY -> "On the community spam list" + when { hit.reports == 1 -> " (1 report)"; hit.reports > 1 -> " (${hit.reports} reports)"; else -> "" }
             NumberKind.CACHE -> "Score saved from an earlier check of this number"
             NumberKind.TEST -> "On the test spam list (made-up numbers for the speed test)"
+            NumberKind.REPORTED -> "You reported this number as spam" + if (hit.reports > 1) " (${hit.reports} times)" else ""
         }
         return Verdict(Channel.CALL, hit.score, tier, listOf(reason), 0)
     }

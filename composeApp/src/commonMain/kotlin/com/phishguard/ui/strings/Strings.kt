@@ -79,6 +79,7 @@ object Strings {
     const val WhyTitle = "Why"
     const val BlockSender = "Block sender"
     const val NotSpam = "Not spam"
+    const val ReportSpam = "Report spam"
     const val Close = "Close"
     const val DecidedIn = "Decided on-device in"
 
