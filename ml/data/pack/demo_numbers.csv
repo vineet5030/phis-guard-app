@@ -1,0 +1,13 @@
+number,label_in_demo,expected_stage,expected_decision,note
++919000000001,saved_contact,contacts,allow,Pre-saved contact named "Mom (demo)"
++919000000002,saved_contact,contacts,allow,Pre-saved contact named "Teacher (demo)"
++919000000011,blocklisted,blocklist,reject,User blocked this number earlier
++919000000012,blocklisted,blocklist,reject,Repeat caller blocked by user
+1400000001,telemarketing_series,ai_score,reject,140 series with high spam score (0.93)
++929000000021,foreign_voip,ai_score,reject,Unknown country code and VoIP line (0.90)
++919000000031,community_reported,cache,reject,Reported spam by many demo users (0.95)
++919000000041,unknown_medium,ai_score,warn,Borderline: new number, odd hours (0.62)
++919000000042,unknown_medium,ai_score,warn,Short repeated calls to many users (0.70)
++919000000051,unknown_clean,ai_score,allow,Normal mobile number, daytime (0.12)
++919000000052,unknown_clean,ai_score,allow,Delivery-style call but not reported (0.35)
++919000000061,not_in_cache,background,allow,Cache miss: allow now, look up later, save result

@@ -1,0 +1,73 @@
+{
+  "messages": {
+    "total": 5293,
+    "train": 4239,
+    "test": 1054,
+    "label_train": {
+      "legit": 3676,
+      "phishing": 563
+    },
+    "label_test": {
+      "legit": 916,
+      "phishing": 138
+    },
+    "by_source": {
+      "public_dataset/legit": 4517,
+      "public_dataset/phishing": 627,
+      "synthetic/phishing": 66,
+      "synthetic/legit": 70,
+      "pack_sample/phishing": 8,
+      "pack_sample/legit": 5
+    },
+    "by_language": {
+      "en/legit": 4579,
+      "en/phishing": 685,
+      "hinglish/legit": 9,
+      "hinglish/phishing": 9,
+      "hi/legit": 4,
+      "hi/phishing": 7
+    },
+    "by_channel": {
+      "sms": 5287,
+      "whatsapp": 4,
+      "email": 2
+    },
+    "by_scam_type": {
+      "spam_generic": 478,
+      "prize_scam": 168,
+      "credential_phishing": 9,
+      "loan_scam": 6,
+      "job_scam": 8,
+      "digital_arrest": 6,
+      "fake_courier": 4,
+      "fake_kyc": 10,
+      "electricity": 5,
+      "upi_fraud": 6,
+      "investment_scam": 1
+    },
+    "group_overlap_train_test": 0
+  },
+  "numbers": {
+    "total": 3000,
+    "train": 2400,
+    "test": 600,
+    "label_train": {
+      "0": 1446,
+      "1": 954
+    },
+    "label_test": {
+      "1": 239,
+      "0": 361
+    },
+    "by_source": {
+      "synthetic/0": 1807,
+      "synthetic/1": 1193
+    },
+    "hash_overlap_train_test": 0
+  },
+  "removed_or_skipped": {
+    "messages_duplicate_dropped": 430
+  },
+  "raw_number_check": "passed: no 10+ digit runs in any output file",
+  "phonenumbers_library": true
+}

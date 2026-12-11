@@ -13,3 +13,5 @@ design-log/.precompact-snapshot.md
 .claude-designlog-hooks.log
 scans/
 __pycache__/
+ml/.salt
+ml/raw/

@@ -1,0 +1,14 @@
+channel,language,text,label,scam_type
+sms,en,"Your bank account will be blocked today. Update your KYC now at http://secure-kyc-update.example/login",phishing,fake_kyc
+sms,en,"Dear customer, your UPI is suspended. Click http://upi-verify.example to reactivate within 2 hours",phishing,upi_fraud
+sms,hinglish,"Aapka parcel atka hua hai. Address confirm karne ke liye link kholein http://courier-track.example",phishing,fake_courier
+sms,hi,"आपका खाता आज बंद हो जाएगा। तुरंत KYC अपडेट करें http://kyc-help.example",phishing,fake_kyc
+whatsapp,en,"This is the cyber police. A case is registered against your Aadhaar. Video call us now to avoid arrest.",phishing,digital_arrest
+whatsapp,hinglish,"Congratulations! Aapne lucky draw jeeta hai. Prize lene ke liye fee bhejein",phishing,prize_scam
+whatsapp,en,"Work from home, earn 5000 per day. Send your details and a small registration fee",phishing,job_scam
+email,en,"Your account is locked. Verify your password here: http://mail-secure-check.example",phishing,credential_phishing
+sms,en,"Your OTP for login is 482913. Do not share it with anyone.",legit,otp
+sms,en,"Your order has been shipped and will arrive tomorrow. Track in the app.",legit,order_update
+sms,hinglish,"Kal 5 baje milte hain, theek hai?",legit,personal
+whatsapp,en,"Hey, are we still on for the project meeting at 4?",legit,personal
+email,en,"Your monthly statement is ready. Log in to the official app to view it.",legit,statement
