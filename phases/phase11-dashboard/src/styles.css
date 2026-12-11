@@ -1,0 +1,31 @@
+/* Projector-friendly: big text, high contrast, same palette as the app */
+:root { --bg: #0B1A24; --surface: #14232F; --outline: #2A3D4C; --text: #F1F5F9; --muted: #A9B6C3; }
+* { box-sizing: border-box; }
+body { margin: 0; background: linear-gradient(180deg, #0E2A2E, #0B1A24 40%, #0A1220); color: var(--text);
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif; font-size: 18px; min-height: 100vh; }
+.page { max-width: 1500px; margin: 0 auto; padding: 24px; }
+header { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+h1 { font-size: 34px; margin: 0; flex: 1; }
+h2 { font-size: 22px; margin: 0 0 14px; }
+.muted { color: var(--muted); font-weight: normal; }
+.live { color: #34D399; font-weight: 600; }
+.demo { color: #0B1A24; background: #FBBF24; padding: 6px 12px; border-radius: 8px; font-weight: 700; }
+button { background: #34D399; color: #04140E; border: 0; border-radius: 10px; padding: 12px 20px; font-size: 18px; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: 0.6; }
+.card { background: var(--surface); border: 1px solid var(--outline); border-radius: 16px; padding: 20px; }
+.counters { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.counter { border-width: 2px; text-align: center; }
+.counter .value { font-size: 52px; font-weight: 800; }
+.counter .title { font-size: 20px; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
+.map-card { grid-row: span 2; }
+.map { height: 520px; border-radius: 12px; }
+.trend { width: 100%; }
+.axis { fill: var(--muted); font-size: 14px; }
+.bar-row { display: grid; grid-template-columns: 170px 1fr 60px; align-items: center; gap: 10px; margin: 8px 0; }
+.bar-track { background: #0B1A24; border-radius: 6px; height: 18px; overflow: hidden; }
+.bar { display: block; height: 100%; border-radius: 6px; }
+.bar-value { text-align: right; font-weight: 700; }
+.feed { list-style: none; padding: 0; margin: 0; }
+.feed li { padding: 8px 0; border-bottom: 1px solid var(--outline); }
+footer { margin-top: 20px; font-size: 15px; }

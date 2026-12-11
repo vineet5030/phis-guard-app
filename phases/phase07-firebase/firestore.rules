@@ -30,6 +30,15 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow write: if false;
     }
+    // Each install may publish its own counters (numbers only); the dashboard adds them up
+    match /device_stats/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['calls_checked', 'spam_blocked', 'phishing_caught', 'avg_ms', 'updated_at'])
+        && request.resource.data.calls_checked is int && request.resource.data.spam_blocked is int
+        && request.resource.data.phishing_caught is int && request.resource.data.avg_ms is number;
+      allow delete: if false;
+    }
     match /public_stats/{doc} {
       allow read: if true;              // the dashboard shows counts only, no numbers
       allow write: if false;
