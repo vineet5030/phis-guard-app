@@ -5,6 +5,7 @@ import com.phishguard.features.blocklist.Blocklist
 import com.phishguard.features.links.BrandRegistry
 import com.phishguard.features.links.UrlAnalyzer
 import com.phishguard.features.scoring.ScamLexicon
+import com.phishguard.features.scoring.TextModel
 import com.phishguard.features.scoring.TextNormalizer
 import kotlin.math.min
 
@@ -51,6 +52,7 @@ object SmsAnalyzer {
         }
 
         out += ScamLexicon.signals(text)
+        TextModel.signal(text)?.let { out += it }
 
         val urls = UrlAnalyzer.extractUrls(text)
         for (url in urls) out += UrlAnalyzer.analyzeUrl(url)

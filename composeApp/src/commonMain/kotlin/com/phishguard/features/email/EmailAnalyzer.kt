@@ -4,6 +4,7 @@ import com.phishguard.core.Signal
 import com.phishguard.features.links.BrandRegistry
 import com.phishguard.features.links.UrlAnalyzer
 import com.phishguard.features.scoring.ScamLexicon
+import com.phishguard.features.scoring.TextModel
 import com.phishguard.features.scoring.TextNormalizer
 import kotlin.math.min
 
@@ -91,6 +92,7 @@ object EmailAnalyzer {
             out += Signal("text:invisible", 1.5, "Contains invisible characters to dodge filters")
         }
         out += ScamLexicon.signals(norm.text)
+        TextModel.signal(norm.text)?.let { out += it }
         for (url in UrlAnalyzer.extractUrls(norm.text)) out += UrlAnalyzer.analyzeUrl(url)
 
         if (info.htmlLength > 2000 && info.body.length < 100) {

@@ -17,18 +17,21 @@ data class ProtectionLine(val name: String, val state: ProtState, val needs: Str
 object ProtectionStatus {
     const val RULES_VERSION = "Built-in rules v0.2.0"
     /** Date the built-in rule set was last changed. Update it whenever ScamLexicon / BrandRegistry change. */
-    const val RULES_UPDATED = "10 Dec 2026"
+    const val RULES_UPDATED = "11 Dec 2026"
     const val RULES_NOTE = "All detection rules ship inside the app and work offline. The app never downloads rules, so there is nothing unverified to load: " +
         "rules only change when you install a new version, and Android checks the app's signature before installing it. " +
         "Online rule updates would need a signed download that is checked before use; that is planned, not built."
     /** One-line answer, shown first. */
-    const val DETECTION_SHORT = "Built-in rules with a weighted risk score, on this device. No trained AI model is used yet."
+    const val DETECTION_SHORT = "Built-in rules plus a trained AI text model, both on this device. Calls use rules and your spam list (no number model yet)."
 
     /** Plain answer to "is this AI or rules?" Shown in Protection Status, Help and About. */
     const val DETECTION_NOTE = "Built-in rules find warning signs: scam phrases in English, Hindi and Hinglish, fake bank and brand links, " +
         "short and http links, spoofed or foreign caller IDs, OTP requests during calls. Each sign has a weight, and a logistic formula " +
         "(the same maths a logistic-regression AI model uses) turns them into a 0–100% risk score in under a millisecond. " +
-        "Today the weights are set by hand from known scams: no trained AI model is used yet. Training them on public scam datasets is the next step."
+        "The rule weights are set by hand from known scams. For SMS, WhatsApp and email text a trained AI model votes too: logistic regression on " +
+        "word and character patterns, trained on 5,672 labelled messages (the public SMS Spam Collection plus Indian scam and normal messages). " +
+        "On 1,135 test messages it never saw it was 99.2% accurate, caught 95% of spam and wrongly flagged 1 of 976 normal messages (0.1%). " +
+        "It runs offline in about a millisecond. Alone it can only raise a warning; blocking needs the rules to agree. Calls are not scored by AI yet."
     const val PLAY_NOTE = "Call screening uses Android's Caller ID & spam role (no call-log permission). Reading SMS uses RECEIVE_SMS, which Google Play " +
         "only allows for approved apps (the \"Caller ID, spam detection and spam blocking\" exception, via a Permissions Declaration Form). " +
         "Installed from an APK it works as normal. PhishGuard never deletes or hides SMS: that needs the default SMS app role."
