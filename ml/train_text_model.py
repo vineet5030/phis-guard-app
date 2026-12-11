@@ -59,8 +59,11 @@ def fnv(s):
     return h
 
 
+MAX_CHARS = 1000
+
+
 def features(text):
-    t = clean(text)
+    t = clean(text[:MAX_CHARS])
     counts = {}
     def add(f):
         i = fnv(f) % BUCKETS

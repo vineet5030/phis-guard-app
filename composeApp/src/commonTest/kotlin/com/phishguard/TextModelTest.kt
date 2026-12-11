@@ -20,6 +20,19 @@ class TextModelTest {
         }
     }
 
+    @Test fun fastHashingMatchesPlainHashing() {
+        // the allocation-free bucket code must give the same buckets as hashing the feature strings
+        val t = TextModel.clean("Win Rs 5000 now at http://x.in")
+        val words = t.split(' ')
+        val expected = buildList {
+            words.forEach { add("w:$it") }
+            for (k in 0 until words.size - 1) add("b:${words[k]} ${words[k + 1]}")
+            val p = " $t "
+            for (n in 3..5) for (k in 0..p.length - n) add("c:" + p.substring(k, k + n))
+        }.map { ((TextModel.fnv(it).toLong() and 0xFFFFFFFFL) % (1 shl 18)).toInt() }.sorted()
+        assertEquals(expected, TextModel.buckets("Win Rs 5000 now at http://x.in").sorted())
+    }
+
     @Test fun cleaningIsTheSameAsTraining() {
         assertEquals("win rs 0000 now", TextModel.clean("WIN Rs.5000 NOW!!!"))
         assertEquals("", TextModel.clean("  ...  "))

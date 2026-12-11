@@ -47,17 +47,33 @@ object TextModel {
         return Signal("ai:text", weight, reason)
     }
 
-    /** Probability (0..1) that [text] is spam or phishing. */
+    /** Probability (0..1) that [text] is spam or phishing. Uses the first [MAX_CHARS] characters. */
     fun probability(text: String): Double {
         val m = weights
-        var z = m.bias
-        for ((i, v) in features(text)) z += m.w[i] * v
+        val b = buckets(text)
+        b.sort()
+        var dot = 0.0
+        var sumSq = 0.0
+        var k = 0
+        while (k < b.size) {
+            var j = k
+            while (j < b.size && b[j] == b[k]) j++
+            val v = 1.0 + ln((j - k).toDouble())
+            dot += m.w[b[k]] * v
+            sumSq += v * v
+            k = j
+        }
+        val z = m.bias + if (sumSq > 0) dot / sqrt(sumSq) else 0.0
         return 1.0 / (1.0 + exp(-z))
     }
 
+    /** Longer text adds little evidence; the cap keeps every message under a millisecond or two. */
+    const val MAX_CHARS = 1000
+
     internal fun clean(text: String): String {
-        val sb = StringBuilder(text.length)
-        for (c in text) {
+        val src = if (text.length > MAX_CHARS) text.substring(0, MAX_CHARS) else text
+        val sb = StringBuilder(src.length)
+        for (c in src) {
             when {
                 c in 'A'..'Z' -> sb.append(c + 32)
                 c in '0'..'9' -> sb.append('0')
@@ -70,32 +86,71 @@ object TextModel {
     }
 
     internal fun fnv(s: String): Int {
-        var h = 0x811C9DC5.toInt()
-        for (ch in s) {
-            h = h xor ch.code
-            h *= 16777619
-        }
+        var h = FNV_START
+        for (ch in s) h = (h xor ch.code) * FNV_PRIME
         return h
     }
 
-    /** Bucket → feature value, exactly as in training. */
-    internal fun features(text: String): Map<Int, Double> {
+    private const val FNV_START = -0x7ee3623b   // 2166136261 as a signed Int
+    private const val FNV_PRIME = 16777619
+
+    private fun bucket(h: Int): Int = ((h.toLong() and 0xFFFFFFFFL) % BUCKETS).toInt()
+
+    /**
+     * Every feature's bucket (one entry per occurrence), without building strings:
+     * "w:" + word, "b:" + word + " " + word, "c:" + 3–5 characters of " text ".
+     */
+    internal fun buckets(text: String): IntArray {
         val t = clean(text)
-        val counts = HashMap<Int, Int>()
-        fun add(f: String) {
-            val i = (fnv(f).toLong() and 0xFFFFFFFFL).rem(BUCKETS).toInt()
-            counts[i] = (counts[i] ?: 0) + 1
+        val out = IntArrayList()
+        fun pre(a: Char, b: Char) = (((FNV_START xor a.code) * FNV_PRIME) xor b.code) * FNV_PRIME
+        // words and bigrams
+        var start = 0
+        var prevStart = -1
+        var prevEnd = -1
+        while (start < t.length) {
+            var end = t.indexOf(' ', start)
+            if (end < 0) end = t.length
+            var h = pre('w', ':')
+            for (i in start until end) h = (h xor t[i].code) * FNV_PRIME
+            out.add(bucket(h))
+            if (prevStart >= 0) {
+                var g = pre('b', ':')
+                for (i in prevStart until prevEnd) g = (g xor t[i].code) * FNV_PRIME
+                g = (g xor ' '.code) * FNV_PRIME
+                for (i in start until end) g = (g xor t[i].code) * FNV_PRIME
+                out.add(bucket(g))
+            }
+            prevStart = start; prevEnd = end
+            start = end + 1
         }
-        val words = if (t.isEmpty()) emptyList() else t.split(' ')
-        for (w in words) add("w:$w")
-        for (k in 0 until words.size - 1) add("b:${words[k]} ${words[k + 1]}")
-        val p = " $t "
+        // character 3-5 grams over " t "
+        val len = t.length + 2
+        fun at(i: Int): Char = if (i == 0 || i == len - 1) ' ' else t[i - 1]
         for (n in 3..5) {
-            for (k in 0..p.length - n) add("c:" + p.substring(k, k + n))
+            for (k in 0..len - n) {
+                var h = pre('c', ':')
+                for (i in k until k + n) h = (h xor at(i).code) * FNV_PRIME
+                out.add(bucket(h))
+            }
         }
+        return out.toArray()
+    }
+
+    /** Bucket → feature value, as in training (used by tests). */
+    internal fun features(text: String): Map<Int, Double> {
+        val counts = HashMap<Int, Int>()
+        for (b in buckets(text)) counts[b] = (counts[b] ?: 0) + 1
         val vals = counts.mapValues { 1.0 + ln(it.value.toDouble()) }
         val norm = sqrt(vals.values.sumOf { it * it }).takeIf { it > 0 } ?: 1.0
         return vals.mapValues { it.value / norm }
+    }
+
+    private class IntArrayList {
+        private var a = IntArray(256)
+        private var n = 0
+        fun add(v: Int) { if (n == a.size) a = a.copyOf(n * 2); a[n++] = v }
+        fun toArray(): IntArray = a.copyOf(n)
     }
 
     @OptIn(ExperimentalEncodingApi::class)
