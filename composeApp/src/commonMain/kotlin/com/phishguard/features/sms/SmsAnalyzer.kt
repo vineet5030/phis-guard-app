@@ -52,7 +52,6 @@ object SmsAnalyzer {
         }
 
         out += ScamLexicon.signals(text)
-        TextModel.signal(text)?.let { out += it }
 
         val urls = UrlAnalyzer.extractUrls(text)
         for (url in urls) out += UrlAnalyzer.analyzeUrl(url)
@@ -66,6 +65,7 @@ object SmsAnalyzer {
         if (isOtpMessage(text) && info.onCallWithUnknown) {
             out += Signal("sms:otp_during_call", 5.0, "OTP arrived while you're on a call with an unknown number. Never read it out.")
         }
+        TextModel.signal(text)?.let { ai -> if (ai.weight >= 0 || out.none { it.weight >= 1.0 }) out += ai }
         return out
     }
 }

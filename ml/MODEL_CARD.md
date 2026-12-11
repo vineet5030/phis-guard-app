@@ -36,8 +36,9 @@ precision 96.9% ± 0.9, recall 92.4% ± 3.4, false positive rate 0.5% ± 0.2, RO
 ## How it is used in the app
 `weight = 0.9 × log-odds`, kept between −0.5 and +4.5, added to the rule signals in the
 logistic score. So the AI alone can raise a message to *Suspicious* but cannot block it;
-blocking needs the rules to agree, and a confident "normal" vote can only lower a score a
-little, so it can't hide a scam the rules caught. The reason line shows
+blocking needs the rules to agree. A "normal" vote can only lower a score a little, and is
+ignored when a rule found a real warning sign, so it can't hide a scam the rules caught
+(for example Hindi text with a short link). The reason line shows
 "AI text model: N% likely spam or scam".
 
 ## Limits (honest)

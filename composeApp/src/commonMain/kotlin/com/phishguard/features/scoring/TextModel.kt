@@ -34,8 +34,9 @@ object TextModel {
      * The model's vote as one signal for [ScoringEngine], next to the rules:
      * weight = 0.9 × log-odds, kept between −0.5 and +4.5. So the AI alone can raise a
      * message to "Suspicious" but not block it; blocking needs the rules to agree.
-     * A confident "normal" vote lowers the score only a little, so it can't hide a scam
-     * the rules caught.
+     * A "normal" vote lowers the score only a little, and the analyzers drop it entirely
+     * when a rule found a real warning sign (weight ≥ 1), so the AI can't hide a scam the
+     * rules caught (for example Hindi text, which the model has seen little of).
      */
     fun signal(text: String): Signal? {
         if (text.isBlank()) return null

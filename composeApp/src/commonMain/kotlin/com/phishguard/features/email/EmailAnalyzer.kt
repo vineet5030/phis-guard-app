@@ -92,12 +92,12 @@ object EmailAnalyzer {
             out += Signal("text:invisible", 1.5, "Contains invisible characters to dodge filters")
         }
         out += ScamLexicon.signals(norm.text)
-        TextModel.signal(norm.text)?.let { out += it }
         for (url in UrlAnalyzer.extractUrls(norm.text)) out += UrlAnalyzer.analyzeUrl(url)
 
         if (info.htmlLength > 2000 && info.body.length < 100) {
             out += Signal("email:image_only", 1.0, "Almost no text, mostly images (hides words from filters)")
         }
+        TextModel.signal(norm.text)?.let { ai -> if (ai.weight >= 0 || out.none { it.weight >= 1.0 }) out += ai }
         return out
     }
 }
