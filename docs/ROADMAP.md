@@ -14,7 +14,16 @@
 - QR codes read from a picture (photo picker, no camera permission), with a UPI "scan to pay" warning.
 - Rule-set version + date in Protection Status; Google Play SMS rules explained (docs/ANDROID_PLAY_POLICY.md).
 
-## v0.4 (this version): phase 2 + 3, call screening core and speed
+## v0.5 (this version): on-device AI text model
+- Trained AI model for SMS / WhatsApp / email text (ml/train_text_model.py, ml/MODEL_CARD.md):
+  logistic regression on hashed word and character n-grams, 5,710 labelled messages; held-out 20%:
+  accuracy 98.9%, precision 97.5%, recall 95.1%, false positive rate 0.4%. Runs offline on the phone
+  as one vote next to the rules (alone it can warn, not block). Calls are not AI-scored yet.
+- Phase 3 measured on a real phone (vivo, Android 16): 100,000-number spam list, average full call
+  check 0.56 ms (99% within 1.0 ms).
+- Report spam on call / SMS log entries (your own spam list, kept on the phone).
+
+## v0.4: phase 2 + 3, call screening core and speed
 - Call check order: block list → saved contact → trusted → **local spam list** → risk score;
   any error allows the call. Numbers normalised with libphonenumber; contacts kept in memory.
 - **Local spam list** in SQLite on the phone (`community`, `score_cache`, `pending_lookup`,
