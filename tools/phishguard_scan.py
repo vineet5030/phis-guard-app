@@ -106,8 +106,24 @@ def nodes(root: ET.Element):
     return root.iter("node")
 
 
-def find_field(root):
-    return next((n for n in nodes(root) if n.get("class") == "android.widget.EditText"), None)
+def box(node):
+    return tuple(map(int, BOUNDS.match(node.get("bounds")).groups()))
+
+
+def find_quick_scan(root):
+    """The Quick Scan box and its Scan button, or (None, None) if they aren't both on screen.
+    The box is the text field just above the Scan button (not the Logs search box)."""
+    texts = [n.get("text") or "" for n in nodes(root)]
+    if "QUICK SCAN" not in texts:
+        return None, None
+    button = find_scan_button(root)
+    if button is None:
+        return None, None
+    top = box(button)[1]
+    fields = [n for n in nodes(root) if n.get("class") == "android.widget.EditText" and box(n)[3] <= top]
+    if not fields:
+        return None, None
+    return max(fields, key=lambda n: box(n)[3]), button
 
 
 def find_scan_button(root):
@@ -146,6 +162,9 @@ def main():
     if not phone.foreground_is_phishguard():
         sys.exit("PhishGuard is not the app on screen. Open PhishGuard on the Shield tab, then run again. (This script never opens apps.)")
 
+    if find_quick_scan(phone.ui())[0] is None:
+        sys.exit("Can't see PhishGuard's QUICK SCAN box with its Scan button. Open the Shield tab, scroll it into view, then run again.")
+
     out = args.out or os.path.join("scans", dt.datetime.now().strftime("%Y-%m-%d_%H%M%S"))
     os.makedirs(out, exist_ok=True)
     if args.also_phone:
@@ -160,9 +179,9 @@ def main():
                 print("Stopped: PhishGuard is no longer the app on screen.")
                 break
             root = phone.ui()
-            field = find_field(root)
+            field, _ = find_quick_scan(root)
             if field is None:
-                print("Stopped: can't see the Quick Scan box. Go to the Shield tab and scroll it into view.")
+                print("Stopped: can't see the QUICK SCAN box with its Scan button. Go to the Shield tab and scroll it into view.")
                 break
 
             # clear the box, type the number
@@ -176,7 +195,7 @@ def main():
             if phone.keyboard_shown():
                 phone.shell("input", "keyevent", "KEYCODE_BACK")
                 time.sleep(0.3)
-            button = find_scan_button(phone.ui())
+            _, button = find_quick_scan(phone.ui())
             if button is None:
                 print("Stopped: can't find the Scan button.")
                 break
