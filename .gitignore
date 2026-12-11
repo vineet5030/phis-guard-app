@@ -15,3 +15,7 @@ scans/
 __pycache__/
 ml/.salt
 ml/raw/
+keystore.properties
+*.jks
+*.keystore
+release/
