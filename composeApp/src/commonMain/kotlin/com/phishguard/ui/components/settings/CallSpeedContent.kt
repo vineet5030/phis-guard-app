@@ -122,18 +122,20 @@ fun CallSpeedContent(notify: (String) -> Unit) {
         style = PgType.Body,
     )
     info.busy?.let { Text(it, style = PgType.Caption.copy(color = PgColors.Cyan)) }
+    val canAdd = info.loaded && info.busy == null && info.test == 0
+    val canRemove = info.loaded && info.busy == null && info.test > 0
     Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedButton(
             onClick = { scope.launch { val n = NumberLists.addTestNumbers(); notify("${n.withCommas()} test numbers added") } },
-            enabled = info.loaded && info.busy == null && info.test == 0,
+            enabled = canAdd,
             modifier = Modifier.weight(1f),
-        ) { Text("Add test numbers", color = PgColors.Cyan) }
+        ) { Text("Add test list", color = if (canAdd) PgColors.Cyan else PgColors.TextMuted, maxLines = 1) }
         OutlinedButton(
             onClick = { scope.launch { val n = NumberLists.removeTestNumbers(); notify("${n.withCommas()} test numbers removed") } },
-            enabled = info.loaded && info.busy == null && info.test > 0,
+            enabled = canRemove,
             modifier = Modifier.weight(1f),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = PgColors.Danger),
-        ) { Text("Remove test numbers", color = PgColors.Danger) }
+        ) { Text("Remove test list", color = if (canRemove) PgColors.Danger else PgColors.TextMuted, maxLines = 1) }
     }
 }
 
