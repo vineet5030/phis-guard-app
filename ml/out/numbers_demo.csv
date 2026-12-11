@@ -1,13 +1,13 @@
 number_hash,prefix,country_code,line_type,label_in_demo,expected_stage,expected_decision,note
-e0bf9df8ea420b2c,90,91,mobile,saved_contact,contacts,allow,"Pre-saved contact named ""Mom (demo)"""
-4aa6bfed1a45f54d,90,91,mobile,saved_contact,contacts,allow,"Pre-saved contact named ""Teacher (demo)"""
-4657697ba4d08a24,90,91,mobile,blocklisted,blocklist,reject,User blocked this number earlier
-0b6d7274a57440fe,90,91,mobile,blocklisted,blocklist,reject,Repeat caller blocked by user
-aa3f947c72d992f6,140,91,telemarketing,telemarketing_series,ai_score,reject,140 series with high spam score (0.93)
-2dd6ea5f8f5d2f80,+92,92,unknown,foreign_voip,ai_score,reject,Unknown country code and VoIP line (0.90)
-7c946662fdca868e,90,91,mobile,community_reported,cache,reject,Reported spam by many demo users (0.95)
-ba0e43813294b9ad,90,91,mobile,unknown_medium,ai_score,warn,Borderline: new number
-84e35012015f2b0a,90,91,mobile,unknown_medium,ai_score,warn,Short repeated calls to many users (0.70)
-98dd60a001f29fe9,90,91,mobile,unknown_clean,ai_score,allow,Normal mobile number
-dbdf4dc5c69f7b3c,90,91,mobile,unknown_clean,ai_score,allow,Delivery-style call but not reported (0.35)
-6999ac9e6430aae5,90,91,mobile,not_in_cache,background,allow,Cache miss: allow now
+9d524e34a08a8030,90,91,mobile,saved_contact,contacts,allow,"Pre-saved contact named ""Mom (demo)"""
+94b3756ecb323827,90,91,mobile,saved_contact,contacts,allow,"Pre-saved contact named ""Teacher (demo)"""
+57c87478e86b28f7,90,91,mobile,blocklisted,blocklist,reject,User blocked this number earlier
+0f145380ffea4112,90,91,mobile,blocklisted,blocklist,reject,Repeat caller blocked by user
+13ca18b9cec7491c,140,91,telemarketing,telemarketing_series,ai_score,reject,140 series with high spam score (0.93)
+a8417c26084f037a,+92,92,unknown,foreign_voip,ai_score,reject,Unknown country code and VoIP line (0.90)
+8517ca2eb5660715,90,91,mobile,community_reported,cache,reject,Reported spam by many demo users (0.95)
+2472784dcea369ad,90,91,mobile,unknown_medium,ai_score,warn,Borderline: new number
+674e7a98a03b340c,90,91,mobile,unknown_medium,ai_score,warn,Short repeated calls to many users (0.70)
+f7b4b39c6d3ecfcb,90,91,mobile,unknown_clean,ai_score,allow,Normal mobile number
+5148e59aa3fbe490,90,91,mobile,unknown_clean,ai_score,allow,Delivery-style call but not reported (0.35)
+a94b62a784d596d7,90,91,mobile,not_in_cache,background,allow,Cache miss: allow now

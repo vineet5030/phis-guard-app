@@ -113,6 +113,8 @@ def number_info(raw: str) -> dict:
             pass
     elif raw.strip().startswith("+") and not raw.strip().startswith("+91"):
         cc = re.sub(r"\D", "", raw)[:2]
+    elif len(key) == 10 and key[0] in "6789":
+        line = "mobile"   # Indian mobile series; same answer as phonenumbers, so output matches on every PC
     if cc == "91":
         for series in ("1800", "1860", "140", "160"):
             if key.startswith(series):
@@ -347,7 +349,8 @@ def demo_numbers(s):
     with open(os.path.join(HERE, "data", "pack", "demo_numbers.csv"), encoding="utf-8") as f:
         for r in csv.DictReader(f):
             info = number_info(r["number"])
-            rows.append({"number_hash": number_hash(info["key"], s), "prefix": info["prefix"], "country_code": info["country_code"],
+            # fake pack numbers: a fixed public salt keeps this file identical on every PC
+            rows.append({"number_hash": number_hash(info["key"], "phishguard-demo"), "prefix": info["prefix"], "country_code": info["country_code"],
                          "line_type": info["line_type"], "label_in_demo": r["label_in_demo"], "expected_stage": r["expected_stage"],
                          "expected_decision": r["expected_decision"], "note": r["note"]})
     return rows
@@ -461,7 +464,6 @@ def main(synthetic_count=3000):
         },
         "removed_or_skipped": dict(issues),
         "raw_number_check": "passed: no 10+ digit runs in any output file",
-        "phonenumbers_library": phonenumbers is not None,
     }
     with open(os.path.join(OUT, "data_report.json"), "w") as f:
         json.dump(report, f, indent=2, ensure_ascii=False)

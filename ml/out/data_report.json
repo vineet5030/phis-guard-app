@@ -68,6 +68,5 @@
   "removed_or_skipped": {
     "messages_duplicate_dropped": 430
   },
-  "raw_number_check": "passed: no 10+ digit runs in any output file",
-  "phonenumbers_library": true
+  "raw_number_check": "passed: no 10+ digit runs in any output file"
 }
