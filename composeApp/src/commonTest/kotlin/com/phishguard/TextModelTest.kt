@@ -23,6 +23,7 @@ class TextModelTest {
     @Test fun cleaningIsTheSameAsTraining() {
         assertEquals("win rs 0000 now", TextModel.clean("WIN Rs.5000 NOW!!!"))
         assertEquals("", TextModel.clean("  ...  "))
+        assertEquals("बिजली कनेक्शन", TextModel.clean("बिजली कनेक्शन।"))   // vowel signs and virama stay inside the word
     }
 
     @Test fun scamsScoreHighNormalMessagesLow() {

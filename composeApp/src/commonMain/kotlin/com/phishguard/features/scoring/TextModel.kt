@@ -14,7 +14,7 @@ import kotlin.math.sqrt
  * internet. Given SMS / WhatsApp / email text it returns the probability that it's spam.
  *
  * The features are the same as in training, step for step: ASCII lower-case, digits → 0,
- * everything that isn't a letter or digit → space; word 1–2 grams and character 3–5 grams
+ * everything that isn't a letter, combining mark (Hindi vowel signs) or digit → space; word 1–2 grams and character 3–5 grams
  * hashed (FNV-1a) into 2^18 buckets; 1 + ln(count); L2-normalised. A parity test checks
  * that this code gives the same probabilities as Python.
  *
@@ -61,7 +61,8 @@ object TextModel {
             when {
                 c in 'A'..'Z' -> sb.append(c + 32)
                 c in '0'..'9' -> sb.append('0')
-                c.isLetter() -> sb.append(c)
+                c.isLetter() || c.category == CharCategory.NON_SPACING_MARK ||
+                    c.category == CharCategory.COMBINING_SPACING_MARK -> sb.append(c)   // Hindi vowel signs are marks
                 else -> sb.append(' ')
             }
         }

@@ -2,7 +2,8 @@
 Trains PhishGuard's on-device text model (SMS / WhatsApp / email text → spam probability).
 
 Features (re-implemented 1:1 in Kotlin, see TextModel.kt):
-  text → ASCII lower-case, digits → '0', anything that isn't a letter or digit → space,
+  text → ASCII lower-case, digits → '0', anything that isn't a letter, combining mark
+  (Hindi vowel signs) or digit → space,
   spaces collapsed; then word 1-2 grams ("w:" / "b:") and character 3-5 grams over
   " text " are hashed with 32-bit FNV-1a into 2^18 buckets; counts → 1 + ln(count);
   the vector is L2-normalised. Model: logistic regression.
@@ -30,8 +31,10 @@ SEED = 42
 
 
 def is_letter(c):
+    # letters plus combining marks (Hindi vowel signs and virama are marks, not letters)
     import unicodedata
-    return unicodedata.category(c).startswith("L")
+    cat = unicodedata.category(c)
+    return cat.startswith("L") or cat in ("Mn", "Mc")
 
 
 def clean(text):
