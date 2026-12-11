@@ -187,8 +187,12 @@ def main():
             # clear the box, type the number
             phone.tap(field)
             old = field.get("text") or ""
-            phone.shell("input", "keyevent", "KEYCODE_MOVE_END")
-            phone.shell("input", "keyevent", *(["KEYCODE_DEL"] * (len(old) + 5)))
+            try:   # select all + delete (works for text that wraps over several lines)
+                phone.shell("input", "keycombination", "KEYCODE_CTRL_LEFT", "KEYCODE_A")
+                phone.shell("input", "keyevent", "KEYCODE_DEL")
+            except RuntimeError:   # older Android without keycombination
+                phone.shell("input", "keyevent", "KEYCODE_MOVE_END")
+                phone.shell("input", "keyevent", *(["KEYCODE_DEL"] * (len(old) + 5)))
             phone.shell("input", "text", number)   # number is checked: only + and digits
 
             # hide the keyboard (only if it is showing, so Back never leaves the screen), then press Scan
