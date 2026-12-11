@@ -7,6 +7,7 @@ import com.phishguard.features.calls.ContactsCache
 import com.phishguard.data.storage.PrefsStore
 import com.phishguard.features.numbers.NumberLists
 import com.phishguard.features.scoring.TextModel
+import com.phishguard.features.calls.NumberModel
 import com.phishguard.features.numbers.SqliteNumberStore
 
 /**
@@ -23,6 +24,6 @@ class PhishGuardApplication : Application() {
         LocalData.install(PrefsStore(this))
         ContactsCache.start(this)
         NumberLists.install(SqliteNumberStore(this))
-        Thread { TextModel.warmUp() }.start()   // AI text model weights (~1 MB) loaded off the main thread
+        Thread { TextModel.warmUp(); NumberModel.warmUp() }.start()   // AI model weights loaded off the main thread
     }
 }

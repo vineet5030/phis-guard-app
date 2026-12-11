@@ -22,7 +22,7 @@ object ProtectionStatus {
         "rules only change when you install a new version, and Android checks the app's signature before installing it. " +
         "Online rule updates would need a signed download that is checked before use; that is planned, not built."
     /** One-line answer, shown first. */
-    const val DETECTION_SHORT = "Built-in rules plus a trained AI text model, both on this device. Calls use rules and your spam list (no number model yet)."
+    const val DETECTION_SHORT = "Built-in rules plus two trained AI models (one for message text, one for phone numbers), all on this device."
 
     /** Plain answer to "is this AI or rules?" Shown in Protection Status, Help and About. */
     const val DETECTION_NOTE = "Built-in rules find warning signs: scam phrases in English, Hindi and Hinglish, fake bank and brand links, " +
@@ -31,7 +31,11 @@ object ProtectionStatus {
         "The rule weights are set by hand from known scams. For SMS, WhatsApp and email text a trained AI model votes too: logistic regression on " +
         "word and character patterns, trained on 5,710 labelled messages (the public SMS Spam Collection plus Indian scam and normal messages in English, Hinglish and Hindi). " +
         "On 1,142 test messages it never saw it was 98.9% accurate, caught 95.1% of spam and wrongly flagged 4 of 980 normal messages (0.4%). " +
-        "It runs offline in about a millisecond. Alone it can only raise a warning; blocking needs the rules to agree. Calls are not scored by AI yet."
+        "It runs offline in about a millisecond. Alone it can only raise a warning; blocking needs the rules to agree. " +
+        "Unknown callers are scored by an AI number model too: a Random Forest (40 decision trees) using the line type (mobile, 140 telemarketing, " +
+        "toll-free, foreign) and, when known, call rate, people called, call length, night calls, call-backs and spam reports. It never uses your block list. " +
+        "It was trained on 2,400 synthetic (made-up, clearly labelled) number profiles, because no consented real call logs exist yet; on 600 test profiles " +
+        "it was 99.3% accurate with 0.6% false alarms, and at the 85% reject line it wrongly blocked none. It decides in about 0.01 ms."
     const val PLAY_NOTE = "Call screening uses Android's Caller ID & spam role (no call-log permission). Reading SMS uses RECEIVE_SMS, which Google Play " +
         "only allows for approved apps (the \"Caller ID, spam detection and spam blocking\" exception, via a Permissions Declaration Form). " +
         "Installed from an APK it works as normal. PhishGuard never deletes or hides SMS: that needs the default SMS app role."

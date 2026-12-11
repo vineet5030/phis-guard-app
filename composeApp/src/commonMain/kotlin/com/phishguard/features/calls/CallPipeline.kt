@@ -15,7 +15,7 @@ enum class CallStage(val label: String) {
     CONTACTS("Saved contact"),
     TRUSTED("Your trusted list"),
     LOCAL_LIST("Local spam list"),
-    SCORE("Risk score"),
+    SCORE("AI number model"),
     HIDDEN("Hidden number"),
     ERROR("Error, allowed to be safe"),
 }
@@ -38,8 +38,9 @@ data class CallDecision(
  *  3. trusted list ("Not spam") → allow
  *  4. local spam list (community reports and saved scores, preloaded in memory)
  *     → its score: ≥ 85% reject if Auto-Drop is on (else warn), 50–84% warn, below 50% allow
- *  5. not on the list → mark it for an online lookup later (in the background) and use
- *     the on-device risk score, with the same thresholds
+ *  5. not on the list → mark it for an online lookup later (in the background) and score it with
+ *     the AI number model (NumberModel, a Random Forest) and the safety rules (CallAnalyzer);
+ *     the higher of the two decides, with the same thresholds
  * Any exception at any stage → ALLOW. A bug must never block a real call.
  *
  * The lookups are passed in, so the same code runs in tests and on the phone.
@@ -55,6 +56,7 @@ object CallPipeline {
         score: (CallInfo) -> Verdict = { PhishGuardEngine.checkCall(it) },
         lookup: (String) -> NumberHit? = { null },
         onMiss: (String) -> Unit = {},
+        model: (CallInfo) -> Verdict? = { NumberModel.verdict(NumberModel.features(it)) },
     ): CallDecision {
         val start = TimeSource.Monotonic.markNow()
         fun done(stage: CallStage, action: CallAction, verdict: Verdict): CallDecision {
@@ -81,7 +83,7 @@ object CallPipeline {
                         done(CallStage.LOCAL_LIST, actionFor(v, autoReject), v)
                     } else {
                         onMiss(number)
-                        val v = score(info)
+                        val v = combine(score(info), try { model(info) } catch (e: Throwable) { null })
                         done(CallStage.SCORE, actionFor(v, autoReject), v)
                     }
                 }
@@ -89,6 +91,14 @@ object CallPipeline {
         } catch (e: Throwable) {
             done(CallStage.ERROR, CallAction.ALLOW, fixed(0.0, RiskTier.ALLOW, "Check failed, so the call was allowed"))
         }
+    }
+
+    /** The higher of the rules and the AI model decides; the reasons of both are kept, the decider's first. */
+    fun combine(rules: Verdict, ai: Verdict?): Verdict {
+        if (ai == null) return rules
+        val (first, second) = if (ai.score >= rules.score) ai to rules else rules to ai
+        val extra = if (second.score >= Thresholds.WARN || second === rules) second.reasons else emptyList()
+        return first.copy(reasons = (first.reasons + extra).distinct())
     }
 
     private fun actionFor(v: Verdict, autoReject: Boolean): CallAction = when (v.tier) {

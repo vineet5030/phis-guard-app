@@ -1,0 +1,244 @@
+{
+  "data": {
+    "train": 2400,
+    "test": 600,
+    "sources": [
+      "synthetic"
+    ],
+    "synthetic_share": 1.0
+  },
+  "features": [
+    "is_mobile",
+    "is_landline",
+    "is_toll_free",
+    "is_telemarketing_140",
+    "is_foreign",
+    "calls_per_hour",
+    "distinct_users_called",
+    "avg_call_seconds",
+    "night_call_ratio",
+    "answered_back_ratio",
+    "report_count"
+  ],
+  "cross_validation_on_train": {
+    "random_forest": {
+      "accuracy": {
+        "mean": 0.9379,
+        "std": 0.0034
+      },
+      "precision": {
+        "mean": 0.9531,
+        "std": 0.0125
+      },
+      "recall": {
+        "mean": 0.8878,
+        "std": 0.0129
+      },
+      "f1": {
+        "mean": 0.9191,
+        "std": 0.0045
+      },
+      "fpr": {
+        "mean": 0.0291,
+        "std": 0.0084
+      },
+      "auc": {
+        "mean": 0.9742,
+        "std": 0.0016
+      }
+    },
+    "xgboost": {
+      "accuracy": {
+        "mean": 0.94,
+        "std": 0.0033
+      },
+      "precision": {
+        "mean": 0.9636,
+        "std": 0.0112
+      },
+      "recall": {
+        "mean": 0.8826,
+        "std": 0.0098
+      },
+      "f1": {
+        "mean": 0.9212,
+        "std": 0.0043
+      },
+      "fpr": {
+        "mean": 0.0221,
+        "std": 0.0071
+      },
+      "auc": {
+        "mean": 0.9789,
+        "std": 0.0017
+      }
+    }
+  },
+  "test": {
+    "random_forest": {
+      "with_history": {
+        "n": 600,
+        "accuracy": 0.9933,
+        "precision": 0.9916,
+        "recall": 0.9916,
+        "f1": 0.9916,
+        "fpr": 0.0055,
+        "auc": 0.9993,
+        "confusion": {
+          "tn": 359,
+          "fp": 2,
+          "fn": 2,
+          "tp": 237
+        }
+      },
+      "first_call": {
+        "n": 600,
+        "accuracy": 0.8817,
+        "precision": 0.9421,
+        "recall": 0.749,
+        "f1": 0.8345,
+        "fpr": 0.0305,
+        "auc": 0.9131,
+        "confusion": {
+          "tn": 350,
+          "fp": 11,
+          "fn": 60,
+          "tp": 179
+        }
+      }
+    },
+    "xgboost": {
+      "with_history": {
+        "n": 600,
+        "accuracy": 0.995,
+        "precision": 0.9958,
+        "recall": 0.9916,
+        "f1": 0.9937,
+        "fpr": 0.0028,
+        "auc": 0.9998,
+        "confusion": {
+          "tn": 360,
+          "fp": 1,
+          "fn": 2,
+          "tp": 237
+        }
+      },
+      "first_call": {
+        "n": 600,
+        "accuracy": 0.88,
+        "precision": 0.9465,
+        "recall": 0.7406,
+        "f1": 0.831,
+        "fpr": 0.0277,
+        "auc": 0.914,
+        "confusion": {
+          "tn": 351,
+          "fp": 10,
+          "fn": 62,
+          "tp": 177
+        }
+      }
+    }
+  },
+  "without_synthetic": "no non-synthetic rows yet: a model cannot be trained without synthetic data. Add consented call logs to ml/raw/call_logs/ and rerun.",
+  "chosen": "random_forest",
+  "why_chosen": "Exported as plain decision trees that the app walks in microseconds with no ML library. Its test scores are compared with XGBoost above.",
+  "test_with_history": {
+    "n": 600,
+    "accuracy": 0.9933,
+    "precision": 0.9916,
+    "recall": 0.9916,
+    "f1": 0.9916,
+    "fpr": 0.0055,
+    "auc": 0.9993,
+    "confusion": {
+      "tn": 359,
+      "fp": 2,
+      "fn": 2,
+      "tp": 237
+    }
+  },
+  "test_first_call": {
+    "n": 600,
+    "accuracy": 0.8817,
+    "precision": 0.9421,
+    "recall": 0.749,
+    "f1": 0.8345,
+    "fpr": 0.0305,
+    "auc": 0.9131,
+    "confusion": {
+      "tn": 350,
+      "fp": 11,
+      "fn": 60,
+      "tp": 179
+    }
+  },
+  "test_at_reject_threshold": {
+    "n": 600,
+    "accuracy": 0.9667,
+    "precision": 1.0,
+    "recall": 0.9163,
+    "f1": 0.9563,
+    "fpr": 0.0,
+    "auc": 0.9993,
+    "confusion": {
+      "tn": 361,
+      "fp": 0,
+      "fn": 20,
+      "tp": 219
+    }
+  },
+  "pr_curve_test": [
+    {
+      "threshold": 0.3,
+      "precision": 0.9407,
+      "recall": 0.9958
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.9713,
+      "recall": 0.9916
+    },
+    {
+      "threshold": 0.5,
+      "precision": 0.9916,
+      "recall": 0.9916
+    },
+    {
+      "threshold": 0.6,
+      "precision": 0.9957,
+      "recall": 0.9749
+    },
+    {
+      "threshold": 0.7,
+      "precision": 0.9957,
+      "recall": 0.9623
+    },
+    {
+      "threshold": 0.8,
+      "precision": 1.0,
+      "recall": 0.9498
+    },
+    {
+      "threshold": 0.85,
+      "precision": 1.0,
+      "recall": 0.9163
+    },
+    {
+      "threshold": 0.9,
+      "precision": 1.0,
+      "recall": 0.8619
+    },
+    {
+      "threshold": 0.95,
+      "precision": 1.0,
+      "recall": 0.795
+    }
+  ],
+  "thresholds": {
+    "warn": 0.5,
+    "reject": 0.85,
+    "why": "Reject only where precision is highest, so a real caller is almost never blocked; warn from 50% where recall is high but the user still decides."
+  },
+  "python_ms_per_200": 12.55
+}
