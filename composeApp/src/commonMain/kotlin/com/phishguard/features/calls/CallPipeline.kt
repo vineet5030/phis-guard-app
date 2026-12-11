@@ -97,7 +97,7 @@ object CallPipeline {
     fun combine(rules: Verdict, ai: Verdict?): Verdict {
         if (ai == null) return rules
         val (first, second) = if (ai.score >= rules.score) ai to rules else rules to ai
-        val extra = if (second.score >= Thresholds.WARN || second === rules) second.reasons else emptyList()
+        val extra = if (second.score >= Thresholds.WARN) second.reasons else emptyList()
         return first.copy(reasons = (first.reasons + extra).distinct())
     }
 

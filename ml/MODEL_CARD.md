@@ -13,30 +13,33 @@ inside PhishGuard's score, next to the built-in rules.
   (`composeApp/.../scoring/TextModelWeights.kt`, generated). `TextModelTest` checks that the
   Kotlin code gives the same probabilities as Python (difference < 0.0001).
 
-## Data (5,710 labelled messages)
-| Source | Spam | Normal | Notes |
-|---|---|---|---|
-| SMS Spam Collection (Almeida & Hidalgo, public, UCI) | 747 | 4,827 | `data/sms_spam_collection.tsv` |
-| Indian messages written for this project | 66 | 70 | `data/india_messages.tsv`: KYC, electricity, UPI, digital arrest, job, loan, lottery scams; bank alerts, OTPs, deliveries, family chat |
+## Data
+Phase 4 dataset (`python ml/build_dataset.py`): 5,293 messages after removing 430 duplicates.
+| Source | Notes |
+|---|---|
+| SMS Spam Collection (Almeida & Hidalgo, public, UCI) | `data/sms_spam_collection.tsv`, tagged `public_dataset` |
+| Indian messages written for this project | `data/india_messages.tsv`, tagged `synthetic`: KYC, electricity, UPI, digital arrest, job, loan, lottery scams; bank alerts, OTPs, deliveries, family chat |
+| Competition pack samples | `data/pack/sample_messages.csv`, tagged `pack_sample` |
 
 No Truecaller or scraped data. No real people's messages from this phone are used.
 
 ## Results (held-out data the model never saw)
-Single 80/20 stratified split (seed 42), exactly the shipped model (after pruning and quantising):
+The phase 4 split: 4,239 training and 1,054 test messages, split by sender/template group so
+near-copies of one scam never sit on both sides (harder and more honest than a random split).
+Exactly the shipped model (after pruning and quantising), threshold 50%:
 
 | Test set | Messages | Accuracy | Precision | Recall | False positive rate |
 |---|---|---|---|---|---|
-| All | 1,142 | 98.9% | 97.5% | 95.1% | 0.4% (4 of 980) |
-| SMS Spam Collection part | 1,115 | 99.3% | 99.3% | 95.3% | 0.1% (1 of 966) |
-| Indian part | 27 | 85% | 80% | 92% | 21% (3 of 14) |
+| All | 1,054 | 97.9% | 96.0% | 87.7% | 0.5% (5 of 916) |
+| SMS Spam Collection part | 1,024 | 98.6% | 98.2% | 90.2% | 0.2% (2 of 902) |
+| Indian part | 30 | 73% | 79% | 69% | 21% (3 of 14) |
 
-The Indian-part mistakes: a bank "verification code" SMS (86%), a credit-card statement (54%)
-and a "mobile number updated" bank SMS (60%) flagged; a "customs, illegal items" scam missed
-(31%). In the app the AI alone can't block, and these normal bank messages stay below the
-warning line unless the rules also find something.
+The Indian part is small (30 messages), so its numbers swing a lot; it is where more data helps most.
 
-5-fold cross-validation on all data (full-precision model): accuracy 98.3% ± 0.3,
-precision 96.1% ± 0.4, recall 92.0% ± 2.2, false positive rate 0.6% ± 0.1, ROC AUC 0.994.
+**Whole SMS check in the app** (rules + AI together, sender an unknown mobile number), same
+1,054 test messages: accuracy 97.4%, precision 97.4%, recall 82.6%, false alarms 0.3% (3 of 916),
+none of them blocked. `MessageEvalTest` reproduces this on the PC.
+All 13 competition-pack samples give the expected result (8 warned or blocked, 5 allowed): `DemoRunTest`.
 
 ## How it is used in the app
 `weight = 1.2 × log-odds`, kept between −0.5 and +4.5, added to the rule signals in the

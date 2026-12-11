@@ -16,8 +16,8 @@
 
 ## v0.5 (this version): on-device AI text model
 - Trained AI model for SMS / WhatsApp / email text (ml/train_text_model.py, ml/MODEL_CARD.md):
-  logistic regression on hashed word and character n-grams, 5,710 labelled messages; held-out 20%:
-  accuracy 98.9%, precision 97.5%, recall 95.1%, false positive rate 0.4%. Runs offline on the phone
+  logistic regression on hashed word and character n-grams, 4,239 training messages; held-out 1,054 (grouped split):
+  accuracy 97.9%, precision 96.0%, recall 87.7%, false positive rate 0.5%. Runs offline on the phone
   as one vote next to the rules (alone it can warn, not block). Calls are not AI-scored yet.
 - Phase 3 measured on a real phone (vivo, Android 16): 100,000-number spam list, average full call
   check 0.56 ms (99% within 1.0 ms).

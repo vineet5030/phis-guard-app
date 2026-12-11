@@ -29,13 +29,13 @@ object ProtectionStatus {
         "short and http links, spoofed or foreign caller IDs, OTP requests during calls. Each sign has a weight, and a logistic formula " +
         "(the same maths a logistic-regression AI model uses) turns them into a 0–100% risk score in under a millisecond. " +
         "The rule weights are set by hand from known scams. For SMS, WhatsApp and email text a trained AI model votes too: logistic regression on " +
-        "word and character patterns, trained on 5,710 labelled messages (the public SMS Spam Collection plus Indian scam and normal messages in English, Hinglish and Hindi). " +
-        "On 1,142 test messages it never saw it was 98.9% accurate, caught 95.1% of spam and wrongly flagged 4 of 980 normal messages (0.4%). " +
+        "word and character patterns, trained on 4,239 labelled messages (the public SMS Spam Collection plus Indian scam and normal messages in English, Hinglish and Hindi). " +
+        "On 1,054 test messages it never saw it was 97.9% accurate, caught 87.7% of spam and wrongly flagged 5 of 916 normal messages (0.5%). " +
         "It runs offline in about a millisecond. Alone it can only raise a warning; blocking needs the rules to agree. " +
         "Unknown callers are scored by an AI number model too: a Random Forest (40 decision trees) using the line type (mobile, 140 telemarketing, " +
         "toll-free, foreign) and, when known, call rate, people called, call length, night calls, call-backs and spam reports. It never uses your block list. " +
         "It was trained on 2,400 synthetic (made-up, clearly labelled) number profiles, because no consented real call logs exist yet; on 600 test profiles " +
-        "it was 99.3% accurate with 0.6% false alarms, and at the 85% reject line it wrongly blocked none. It decides in about 0.01 ms."
+        "it was 99.3% accurate with 0.5% false alarms (88% on a first call, when only the line type is known), and at the 85% reject line it wrongly blocked none. It decides in about 0.01 ms."
     const val PLAY_NOTE = "Call screening uses Android's Caller ID & spam role (no call-log permission). Reading SMS uses RECEIVE_SMS, which Google Play " +
         "only allows for approved apps (the \"Caller ID, spam detection and spam blocking\" exception, via a Permissions Declaration Form). " +
         "Installed from an APK it works as normal. PhishGuard never deletes or hides SMS: that needs the default SMS app role."

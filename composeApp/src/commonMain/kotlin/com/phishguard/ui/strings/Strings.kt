@@ -103,6 +103,8 @@ object Strings {
     const val TestCenterDesc = "Run safe and scam samples, see how verdicts work"
     const val CallSpeedTitle = "Call check speed"
     const val CallSpeedDesc = "Calls checked, spam blocked, decision times, speed test"
+    const val DemoModeTitle = "Demo mode"
+    const val DemoModeDesc = "Run the 12 demo calls and 13 sample messages: stage, decision, score, reason, time"
     const val CallsTitle = "Call Blocking"
     const val CallsDesc = "Screen unknown callers before they ring"
     const val SmsTitle = "SMS & Text Filtering"

@@ -108,7 +108,27 @@ def metrics(y, p, thr=0.5):
                 roc_auc=round(roc_auc_score(y, p), 4) if len(set(y)) > 1 else None, tp=int(tp), fp=int(fp), tn=int(tn), fn=int(fn))
 
 
+def load_split():
+    """The phase 4 split (ml/out/messages_train.csv / messages_test.csv), made by ml/build_dataset.py."""
+    import csv
+    out = {}
+    for part in ("train", "test"):
+        path = os.path.join(HERE, "out", f"messages_{part}.csv")
+        if not os.path.exists(path):
+            return None
+        with open(path, encoding="utf-8") as f:
+            out[part] = [(r["text"], 1 if r["label"] == "phishing" else 0, "uci" if r["source"] == "public_dataset" else "india")
+                         for r in csv.DictReader(f)]
+    return out
+
+
 def main():
+    split = load_split()
+    if split is not None:   # phase 4 split: grouped by sender/template, duplicates removed, saved before modelling
+        data = split["train"] + split["test"]
+        texts = [d[0] for d in data]; ys = np.array([d[1] for d in data]); src = np.array([d[2] for d in data])
+        tr = np.arange(len(split["train"])); te = np.arange(len(split["train"]), len(data))
+        return train(texts, ys, src, tr, te, "phase 4 split (ml/out/messages_*.csv, grouped, de-duplicated)")
     uci = load(os.path.join(HERE, "data", "sms_spam_collection.tsv"))
     india = load(os.path.join(HERE, "data", "india_messages.tsv"))
     data = [(t, y, "uci") for t, y in uci] + [(t, y, "india") for t, y in india]
@@ -116,7 +136,10 @@ def main():
     strat = np.array([f"{s}{y}" for s, y in zip(src, ys)])
     idx = np.arange(len(data))
     tr, te = train_test_split(idx, test_size=0.2, random_state=SEED, stratify=strat)
+    return train(texts, ys, src, tr, te, "random 80/20 split of the raw files")
 
+
+def train(texts, ys, src, tr, te, split_name):
     X = matrix(texts)
     model = LogisticRegression(C=20.0, max_iter=2000, class_weight="balanced", solver="liblinear")
     model.fit(X[tr], ys[tr])
@@ -135,7 +158,7 @@ def main():
     p_te = prob(X[te])
     report = {
         "model": "hashed word 1-2 grams + char 3-5 grams, 2^18 buckets, logistic regression",
-        "train_size": int(len(tr)), "test_size": int(len(te)),
+        "split": split_name, "train_size": int(len(tr)), "test_size": int(len(te)),
         "weights_kept": KEEP, "threshold": 0.5,
         "test_all": metrics(ys[te], p_te),
         "test_uci": metrics(ys[te][src[te] == "uci"], p_te[src[te] == "uci"]),

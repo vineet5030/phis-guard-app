@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.GppGood
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.MarkEmailUnread
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -32,6 +33,7 @@ import com.phishguard.features.settings.LogRetention
 import com.phishguard.ui.components.settings.StatusContent
 import com.phishguard.ui.components.settings.TestCenterContent
 import com.phishguard.ui.components.settings.CallSpeedContent
+import com.phishguard.ui.components.settings.DemoModeContent
 import com.phishguard.features.calls.CallStats
 import com.phishguard.features.numbers.NumberLists
 import androidx.compose.material.icons.outlined.Science
@@ -151,6 +153,7 @@ fun SettingsScreen(
                         RowEnd.Chevron, onClick = { sheet = SettingsSheet.PRIVACY }) },
                     { SettingsRow(Icons.Outlined.FactCheck, Strings.TestCenterTitle, Strings.TestCenterDesc, RowEnd.Chevron, onClick = { sheet = SettingsSheet.TESTS }) },
                     { SettingsRow(Icons.Outlined.Speed, Strings.CallSpeedTitle, Strings.CallSpeedDesc, RowEnd.Chevron, onClick = { sheet = SettingsSheet.SPEED }) },
+                    { SettingsRow(Icons.Outlined.PlayCircle, Strings.DemoModeTitle, Strings.DemoModeDesc, RowEnd.Chevron, onClick = { sheet = SettingsSheet.DEMO }) },
                 ))
             }
             item {
@@ -255,6 +258,7 @@ fun SettingsScreen(
         }
         SettingsSheet.TESTS -> InfoSheet(Strings.TestCenterTitle, { sheet = null }) { TestCenterContent() }
         SettingsSheet.SPEED -> InfoSheet(Strings.CallSpeedTitle, { sheet = null }) { CallSpeedContent { msg -> notify(msg, null) } }
+        SettingsSheet.DEMO -> InfoSheet(Strings.DemoModeTitle, { sheet = null }) { DemoModeContent() }
         SettingsSheet.DELETE_ALL -> AlertDialog(
             onDismissRequest = { sheet = null },
             containerColor = PgColors.Surface,
@@ -274,4 +278,4 @@ fun SettingsScreen(
     }
 }
 
-private enum class SettingsSheet { HELP, ABOUT, TRUSTED, BLOCKED, CLEAR, RESET_DEMO, STATUS, PRIVACY, TESTS, DELETE_ALL, EXPORT, SPEED }
+private enum class SettingsSheet { HELP, ABOUT, TRUSTED, BLOCKED, CLEAR, RESET_DEMO, STATUS, PRIVACY, TESTS, DELETE_ALL, EXPORT, SPEED, DEMO }
