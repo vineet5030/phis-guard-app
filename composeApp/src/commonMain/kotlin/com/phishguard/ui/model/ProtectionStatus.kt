@@ -29,8 +29,8 @@ object ProtectionStatus {
         "short and http links, spoofed or foreign caller IDs, OTP requests during calls. Each sign has a weight, and a logistic formula " +
         "(the same maths a logistic-regression AI model uses) turns them into a 0–100% risk score in under a millisecond. " +
         "The rule weights are set by hand from known scams. For SMS, WhatsApp and email text a trained AI model votes too: logistic regression on " +
-        "word and character patterns, trained on 5,700 labelled messages (the public SMS Spam Collection plus Indian scam and normal messages in English, Hinglish and Hindi). " +
-        "On 1,140 test messages it never saw it was 98.9% accurate, caught 93.8% of spam and wrongly flagged 3 of 980 normal messages (0.3%). " +
+        "word and character patterns, trained on 5,710 labelled messages (the public SMS Spam Collection plus Indian scam and normal messages in English, Hinglish and Hindi). " +
+        "On 1,142 test messages it never saw it was 98.9% accurate, caught 95.1% of spam and wrongly flagged 4 of 980 normal messages (0.4%). " +
         "It runs offline in about a millisecond. Alone it can only raise a warning; blocking needs the rules to agree. Calls are not scored by AI yet."
     const val PLAY_NOTE = "Call screening uses Android's Caller ID & spam role (no call-log permission). Reading SMS uses RECEIVE_SMS, which Google Play " +
         "only allows for approved apps (the \"Caller ID, spam detection and spam blocking\" exception, via a Permissions Declaration Form). " +

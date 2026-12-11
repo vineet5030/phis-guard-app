@@ -10,7 +10,7 @@ import kotlin.math.sqrt
 
 /**
  * PhishGuard's AI text model: a logistic-regression classifier trained in Python
- * (ml/train_text_model.py) on 5,700 labelled messages, run here on the phone with no
+ * (ml/train_text_model.py) on 5,710 labelled messages, run here on the phone with no
  * internet. Given SMS / WhatsApp / email text it returns the probability that it's spam.
  *
  * The features are the same as in training, step for step: ASCII lower-case, digits → 0,
@@ -32,7 +32,7 @@ object TextModel {
 
     /**
      * The model's vote as one signal for [ScoringEngine], next to the rules:
-     * weight = 0.9 × log-odds, kept between −0.5 and +4.5. So the AI alone can raise a
+     * weight = 1.2 × log-odds, kept between −0.5 and +4.5. So the AI alone can raise a
      * message to "Suspicious" but not block it; blocking needs the rules to agree.
      * A "normal" vote lowers the score only a little, and the analyzers drop it entirely
      * when a rule found a real warning sign (weight ≥ 1), so the AI can't hide a scam the
@@ -41,7 +41,7 @@ object TextModel {
     fun signal(text: String): Signal? {
         if (text.isBlank()) return null
         val p = probability(text).coerceIn(1e-6, 1 - 1e-6)
-        val weight = (0.9 * ln(p / (1 - p))).coerceIn(-0.5, 4.5)
+        val weight = (1.2 * ln(p / (1 - p))).coerceIn(-0.5, 4.5)
         val pct = (p * 100).toInt()
         val reason = if (p >= 0.5) "AI text model: $pct% likely spam or scam" else "AI text model: reads like a normal message"
         return Signal("ai:text", weight, reason)
