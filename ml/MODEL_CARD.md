@@ -17,7 +17,7 @@ inside PhishGuard's score, next to the built-in rules.
 | Source | Spam | Normal | Notes |
 |---|---|---|---|
 | SMS Spam Collection (Almeida & Hidalgo, public, UCI) | 747 | 4,827 | `data/sms_spam_collection.tsv` |
-| Indian messages written for this project | 56 | 72 | `data/india_messages.tsv`: KYC, electricity, UPI, digital arrest, job, loan, lottery scams; bank alerts, OTPs, deliveries, family chat |
+| Indian messages written for this project | 56 | 70 | `data/india_messages.tsv`: KYC, electricity, UPI, digital arrest, job, loan, lottery scams; bank alerts, OTPs, deliveries, family chat |
 
 No Truecaller or scraped data. No real people's messages from this phone are used.
 
@@ -41,7 +41,7 @@ little, so it can't hide a scam the rules caught. The reason line shows
 "AI text model: N% likely spam or scam".
 
 ## Limits (honest)
-- The Indian part is small (128 messages), so its numbers are rough; more real Indian
+- The Indian part is small (126 messages), so its numbers are rough; more real Indian
   examples are the main way to improve it.
 - The SMS Spam Collection is from the UK (2000s); modern Indian scam wording is learnt
   mostly from the Indian set and from the rules.
